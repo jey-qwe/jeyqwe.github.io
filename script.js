@@ -16,92 +16,83 @@
     'looped-lm': {
       id: 'looped-lm',
       nodeId: 'NODE_01',
-      title: 'Looped Language Models',
-      shortLabel: 'Looped Language Models',
+      title: 'Loop Transformer (Early Exit)',
+      shortLabel: 'Loop Transformer',
       mobileLabel: '01 LOOPED LM',
       tag: 'RESEARCH / IN PROGRESS',
       tagTone: 'bone',
-      hubColor: '#eeeeea',
+      hubColor: '#e8ecef',
       archived: false,
-      summary: 'Research project exploring looped/recurrent transformer architectures (trained on Google Colab).',
+      summary: '1.6M-parameter looped Transformer (L=2, Tmax=4) with Ouro-style entropy-regularized early-exit gating; 20k steps on mod 23 in PyTorch / Google Colab.',
       metrics: [
-        { label: 'STATUS', value: 'IN PROGRESS', tone: 'bone' },
-        { label: 'COMPUTE', value: 'GOOGLE COLAB', tone: '' },
-        { label: 'ARCHITECTURE', value: 'LOOPED / RECURRENT', tone: '' },
-        { label: 'DOMAIN', value: 'LANGUAGE MODELING', tone: '' },
+        { label: 'VAL LOSS (MIN)', value: '1.5865 (1.568)', tone: 'bone' },
+        { label: 'ON_EQ CE', value: '0.6346 → 0.0009', tone: 'bone' },
+        { label: 'GATE_Q VS STATIC', value: '2.668 VS 2.0 LOOPS', tone: '' },
+        { label: 'STACK', value: 'PYTORCH · COLAB', tone: '' },
       ],
       sections: [
         {
-          heading: 'RESEARCH DIRECTION',
+          heading: 'SYSTEM & RESULTS',
           type: 'paragraph',
-          body: 'Investigating weight-tied, looped/recurrent transformer blocks that trade iterative compute depth for parameter count—studying how repeated latent passes behave under accessible training budgets on Google Colab.',
+          body: 'Implemented a 1.6M-parameter looped Transformer (L=2, Tmax=4) with entropy-regularized early-exit gating inspired by Ouro (arXiv:2510.25741); trained 20k steps on modular arithmetic (mod 23) in Google Colab.',
         },
         {
-          heading: 'FOCUS AREAS',
+          heading: 'MEASURED OUTCOMES',
           type: 'list',
           items: [
-            'Recurrent block iteration dynamics and training stability',
-            'Parameter efficiency relative to standard feed-forward depth',
-            'Reproducible experiment scripts sized for Google Colab runs',
+            '≥2 loops cut on_eq cross-entropy 0.6346 → 0.0009 (val_loss 1.5865; min 1.568); off_eq stayed near 2.12',
+            'gate_q (q=0.5) adapted to difficulty (mean exit 2.877 on_eq vs 2.519 off_eq) but spent 2.668 mean loops vs 2.0 for static_T=2 (val_loss 1.5869)',
+            'Decision: logged init/checkpointing bugs & open limitations (unresolved L=3, single seed, no KV-cache modeling)',
           ],
         },
       ],
       satellites: [
-        'recurrent-depth', 'weight-tying', 'colab-runtime', 'latent-loop',
-        'attn-block', 'grad-flow', 'scaling-notes', 'ckpt-eval',
+        '1.6m-params', 'early-exit', 'gate-q-0.5', 'mod-23',
+        'ouro-2510', 'val-1.5865', 'static-t2', 'colab-20k',
       ],
-      clusterPos: { x: -1.42, y: -0.36, z: 0.58 },
-      primaryLink: 'https://github.com/jey-qwe',
-      primaryLabel: 'GITHUB / jey-qwe ↗',
+      primaryLink: 'https://github.com/jey-qwe/loop-transformer',
+      primaryLabel: 'REPO / loop-transformer ↗',
     },
     'ugc-eval': {
       id: 'ugc-eval',
       nodeId: 'NODE_02',
-      title: 'ugc-eval-harness',
+      title: 'UGC Eval Harness',
       shortLabel: 'ugc-eval-harness',
       mobileLabel: '02 UGC-EVAL',
       tag: 'EMPIRICAL / NEGATIVE RESULT',
       tagTone: 'ochre',
-      hubColor: '#c6d5d9', // Pale glacial silver active hub; negative-result tag uses ochre
+      hubColor: '#e8ecef', // Strict monochrome ice-white active hub
       archived: false,
-      summary: 'Empirical evaluation harness testing SVD null-space projection on Qwen2.5-0.5B.',
+      summary: 'Reproducible 6-regime eval protocol on Qwen2.5-0.5B (Colab T4, fp16; calib_n=30, eval_n=70): prefill_only 97.1% vs 0.0% contrastive SVD.',
       metrics: [
-        { label: 'MODEL', value: 'Qwen2.5-0.5B', tone: '' },
-        { label: 'SPLITS', value: 'eval=70 / calib=30', tone: '' },
-        { label: 'PREFILL ONLY', value: '97.1% HAPPY PATH', tone: 'bone' },
-        { label: 'NULL-SPACE', value: '100.0% BROKEN JSON', tone: 'ochre' },
+        { label: 'HAPPY PATH', value: '85.7% → 97.1%', tone: 'bone' },
+        { label: 'MACRO-F1', value: '0.115 → 0.164', tone: 'bone' },
+        { label: 'MEAN LATENCY', value: '893 → 551 MS', tone: '' },
+        { label: 'SVD / CMA-ES', value: '0.0% / 17.1%', tone: 'ochre' },
       ],
       sections: [
         {
-          heading: 'EMPIRICAL SUMMARY',
+          heading: 'PROTOCOL',
           type: 'paragraph',
-          body: 'Controlled evaluation comparing prefill-only prompting against SVD null-space projection variants and CMA-ES optimization on Qwen2.5-0.5B (eval_n=70, calib_n=30).',
+          body: 'Reproducible 6-regime evaluation protocol isolating baseline, assistant prefill, paired difference-in-means SVD null-space projection, and CMA-ES per-layer calibration under disjoint splits (calib_n=30, eval_n=70). Stack: PyTorch, Transformers, pycma, NumPy/SciPy.',
         },
         {
-          heading: 'KEY LOGGED RESULTS',
+          heading: 'MEASURED OUTCOMES (QWEN2.5-0.5B, FP16)',
           type: 'list',
           tone: 'ochre',
           items: [
-            'prefill_only: 97.1% Happy Path, 0.164 Macro F1, 2.9% broken JSON',
-            'nullspace_only: 0.0% Happy Path, 100.0% broken JSON',
-            'nullspace_uniform: 0.0% Happy Path, 100.0% broken JSON',
-            'CMA-ES: 17.1% eval Happy Path (overfit)',
+            'prefill_only raised Happy Path 85.7% → 97.1% (+11.4 pp), cut broken JSON 14.3% → 2.9%, raised Macro-F1 0.115 → 0.164 (+42.6%), and cut latency 893 ms → 551 ms (−38.3%)',
+            'At 0.0% baseline FRR on 0.5B, contrastive SVD collapsed JSON to 0.0% (0.000 F1)',
+            'CMA-ES overfit from 100.0% calib JSON to 17.1% eval Happy Path (vs −57.1 pp B-FRR, 60.0% → 2.9%, in synthetic unit-test validation)',
           ],
-        },
-        {
-          heading: 'TAKEAWAY',
-          type: 'paragraph',
-          body: 'SVD null-space projection collapsed JSON generation at 0.5B scale; prefill-only preserved structural integrity.',
         },
       ],
       satellites: [
         'qwen2.5-0.5b', 'svd-nullspace', 'prefill-only', 'broken-json',
-        'macro-f1', 'cma-es-overfit', 'eval-n-70', 'calib-n-30',
+        'macro-f1', 'cma-es-17.1', 'eval-n-70', 'calib-n-30',
       ],
-      clusterPos: { x: 1.38, y: -0.28, z: 0.45 },
-      primaryLink: '#ablations',
-      primaryLabel: 'OPEN ABLATIONS ↓',
-      isInternalLink: true,
+      primaryLink: 'https://github.com/jey-qwe/ugc-eval-harness',
+      primaryLabel: 'REPO / ugc-eval-harness ↗',
     },
     'nocturne': {
       id: 'nocturne',
@@ -109,44 +100,42 @@
       title: 'Nocturne & trinity-engram-core',
       shortLabel: 'Nocturne / trinity-engram-core',
       mobileLabel: '03 NOCTURNE',
-      tag: 'ARCHIVED',
+      tag: 'ARCHIVED / POST-AUDIT',
       tagTone: 'ochre',
-      hubColor: '#d4933a', // Raw archival ochre for archived system
+      hubColor: '#9aa4ad', // Muted silver for archived post-audit hub
       archived: true,
-      summary: 'Multi-agent system (katib, muezzin, haq ai, mahoraga) with a Rust binary core and async Python client.',
+      summary: 'Post-mortem audit of 4-agent harness (archived) + Rust JSON-RPC 2.0 MCP server (O(1) lookup), async Python client, FAISS & FastMCP Router.',
       metrics: [
-        { label: 'STATUS', value: 'ARCHIVED', tone: 'ochre' },
-        { label: 'CORE', value: 'RUST BINARY', tone: '' },
-        { label: 'CLIENT', value: 'ASYNC PYTHON', tone: '' },
-        { label: 'AGENTS', value: '4 SPECIALIZED', tone: '' },
+        { label: 'AUDIT STATUS', value: 'ARCHIVED', tone: 'ochre' },
+        { label: 'ENGRAM CORE', value: 'RUST O(1) MCP', tone: '' },
+        { label: 'RETRIEVAL', value: 'FAISS · QDRANT', tone: '' },
+        { label: 'ROUTING', value: 'FASTMCP · OLLAMA', tone: '' },
       ],
       sections: [
         {
-          heading: 'SYSTEM ARCHITECTURE',
+          heading: 'POST-MORTEM AUDIT: NOCTURNE',
           type: 'paragraph',
-          body: 'Multi-agent orchestration architecture pairing a low-level Rust binary core (trinity-engram-core) with an asynchronous Python client layer for coordinating specialized agent roles.',
+          body: 'Audited an earlier 4-agent memory harness with typed memory cards and strict 80/20 context-window budgeting. Identified test-set leakage, reward hacking in self-labeling, and non-stationary baselines. Decision: archived to prioritize deterministic eval infrastructure first.',
         },
         {
-          heading: 'AGENT ROSTER',
+          heading: 'AUDITED AGENT ROSTER',
           type: 'chips',
-          items: ['katib', 'muezzin', 'haq ai', 'mahoraga'],
+          items: ['katib', 'muezzin', 'haq_ai', 'mahoraga'],
         },
         {
-          heading: 'NOTES',
+          heading: 'RETAINED ENGINEERING SYSTEMS',
           type: 'list',
           tone: 'ochre',
           items: [
-            'Rust binary core handles low-level engram/runtime primitives',
-            'Async Python client interfaces orchestration and agent execution',
-            'Archived after exploration phase; lessons carried into current ML systems work',
+            'trinity-engram-core: episodic memory MCP server in Rust over JSON-RPC 2.0 with O(1) hash-map lookup + async Python client and FAISS vector retrieval',
+            'FastMCP Router: centralized Python FastMCP server with capability-based agent authorization and hybrid routing between local Ollama models and cloud APIs',
           ],
         },
       ],
       satellites: [
         'katib', 'muezzin', 'haq-ai', 'mahoraga',
-        'rust-binary', 'async-python', 'engram-core', 'ipc-bridge',
+        'rust-o1-mcp', 'json-rpc-2', 'faiss-vec', 'fastmcp',
       ],
-      clusterPos: { x: 0.04, y: 1.06, z: -0.92 },
       primaryLink: 'https://github.com/jey-qwe',
       primaryLabel: 'GITHUB / jey-qwe ↗',
     },
@@ -350,31 +339,31 @@
       opacity: '0.56',
     },
     {
-      id: 'monolith',
+      id: 'singularity',
       code: '02/04',
-      label: 'MONOLITH',
-      url: "url('assets/bg-monolith.jpg')",
-      pos: '48% 58%',
-      filter: 'grayscale(62%) contrast(1.1) brightness(0.78)',
+      label: 'SINGULARITY',
+      url: "url('assets/bg-singularity.jpg')",
+      pos: '50% 48%',
+      filter: 'grayscale(100%) contrast(1.12) brightness(0.78)',
       opacity: '0.58',
     },
     {
-      id: 'window',
+      id: 'conservatory',
       code: '03/04',
+      label: 'CONSERVATORY',
+      url: "url('assets/bg-conservatory.jpg')",
+      pos: '50% 38%',
+      filter: 'grayscale(100%) contrast(1.08) brightness(0.74)',
+      opacity: '0.52',
+    },
+    {
+      id: 'window',
+      code: '04/04',
       label: 'WINDOW',
       url: "url('assets/bg-window.jpg')",
       pos: '50% 24%',
       filter: 'grayscale(100%) contrast(1.08) brightness(0.74)',
       opacity: '0.5',
-    },
-    {
-      id: 'atrium',
-      code: '04/04',
-      label: 'ATRIUM',
-      url: "url('assets/hero-muse.jpg')",
-      pos: '50% 24%',
-      filter: 'grayscale(100%) contrast(1.1) brightness(0.84)',
-      opacity: '0.54',
     },
   ];
 
@@ -423,10 +412,16 @@
   if (mobileCycleArtBtn) mobileCycleArtBtn.addEventListener('click', cycleHeroBackdrop);
   if (plateUseBgBtn) {
     plateUseBgBtn.addEventListener('click', () => {
-      applyHeroBackdrop(1, true);
+      applyHeroBackdrop(3, true);
       smoothScrollTo('#hero');
     });
   }
+  document.querySelectorAll('[data-set-hero]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyHeroBackdrop(Number(btn.getAttribute('data-set-hero')), true);
+      smoothScrollTo('#hero');
+    });
+  });
 
   document.querySelectorAll('[data-scroll-to]').forEach((el) => {
     el.addEventListener('click', (e) => {
@@ -503,32 +498,85 @@
     return `rgba(${r},${g},${b},${alpha})`;
   }
 
+  let hubCount = 0;
+
+  // Dual-hemisphere 3D brain / cortex surface generator with gyri folding
+  // hemi: -1 (left hemisphere) | +1 (right hemisphere)
+  // u in [0,1] (polar sweep around medial/lateral arc), v in [0,1] (anterior/posterior)
+  function sampleCortexPoint(hemi, ux, uy, uz, radialScale) {
+    // Normalize unit direction within a single hemisphere lobe
+    const len = Math.hypot(ux, uy, uz) || 1;
+    let nx = ux / len;
+    let ny = uy / len;
+    let nz = uz / len;
+
+    // Slight posterior widen / anterior taper along Z (+Z front, -Z back)
+    const apTaper = 1.0 - 0.19 * nz;
+    // Slightly flattened dorsal arch & flatter ventral underside (Canvas Y-down)
+    const ventralFlatten = ny > 0 ? 0.64 : 1.0;
+    // Subtle temporal lobe lateral bulge at lower mid-section
+    const temporalEnv = Math.exp(-Math.pow((nz - 0.08) / 0.48, 2)) * Math.max(0, ny + 0.25);
+    const temporalBulge = 0.22 * temporalEnv * (nx > 0 ? nx : 0);
+
+    // Gentle organic sinusoidal folding (gyri-like surface displacement) on outer shell
+    const outerMask = Math.max(0, Math.min(1, nx));
+    const gyri =
+      (0.082 * Math.sin(nz * 6.4 + ny * 3.2 + hemi * 0.6) * Math.cos(nx * 5.2 - nz * 2.5) +
+        0.044 * Math.sin(ny * 8.1 + nz * 4.4)) *
+      outerMask;
+
+    const r = radialScale * (1.0 + gyri);
+    // Elongated front-to-back lobes (az > ax, slightly flattened vertically)
+    const localX = (nx > 0 ? nx * 1.04 : nx * 0.24) * apTaper * r + temporalBulge;
+    const fissureGap = 0.26;
+    const x = hemi * (fissureGap + localX);
+    const y = (ny * 1.08 * ventralFlatten + 0.06 * Math.sin(nz * Math.PI)) * r - 0.06;
+    const z = nz * 1.78 * r;
+
+    return { x, y, z, medial: nx < 0.28 };
+  }
+
   function buildGraph() {
-    const rng = createRng(20261228);
+    const rng = createRng(20261230);
     isMobileViewport = window.innerWidth < 720;
     nodes = [];
     edges = [];
     pulses = [];
     shards = [];
 
-    const hubOrder = ['looped-lm', 'ugc-eval', 'nocturne'];
+    // 1) Dynamic project hub placement driven directly by PROJECTS length (future-proof for N hubs)
+    const hubProjects = Object.values(PROJECTS);
+    hubCount = hubProjects.length;
+    const GOLDEN_ANGLE = 2.399963229728653;
 
-    hubOrder.forEach((id, idx) => {
-      const p = PROJECTS[id];
+    hubProjects.forEach((p, idx) => {
+      const hemi = idx % 2 === 0 ? -1 : 1;
+      const hemiSlot = Math.floor(idx / 2);
+      const perHemi = Math.max(1, Math.ceil(hubCount / 2));
+
+      // Evenly spread front-to-back across each hemisphere using golden-angle phase offset
+      const t = (hemiSlot + 0.5) / perHemi;
+      const phi = idx * GOLDEN_ANGLE + 0.45;
+      const uz = 0.82 - t * 1.56;
+      const uy = -0.22 + Math.sin(phi) * 0.56 - (idx === 0 ? 0.12 : 0);
+      const ux = Math.max(0.55, 0.78 + Math.cos(phi) * 0.24);
+      const pos = sampleCortexPoint(hemi, ux, uy, uz, 1.06);
+
       nodes.push({
         id: p.id,
         index: idx,
         isHub: true,
+        hemi,
         clusterId: p.id,
         label: p.shortLabel,
         mobileLabel: p.mobileLabel,
         project: p,
-        x: p.clusterPos.x,
-        y: p.clusterPos.y,
-        z: p.clusterPos.z,
-        baseX: p.clusterPos.x,
-        baseY: p.clusterPos.y,
-        baseZ: p.clusterPos.z,
+        x: pos.x,
+        y: pos.y,
+        z: pos.z,
+        baseX: pos.x,
+        baseY: pos.y,
+        baseZ: pos.z,
         color: p.hubColor,
         radius: 9,
         phase: rng() * Math.PI * 2,
@@ -536,109 +584,140 @@
       });
     });
 
-    edges.push({ a: 0, b: 1, kind: 'hub', hubId: null });
-    edges.push({ a: 1, b: 2, kind: 'hub', hubId: null });
-    edges.push({ a: 0, b: 2, kind: 'hub', hubId: null });
+    // 2) Ambient dual-hemisphere cortex manifold (~90 nodes on desktop, ~56 on mobile)
+    const perHemisphere = isMobileViewport ? 28 : 46;
+    const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2;
 
-    const perCluster = isMobileViewport ? 12 : 24;
-    const outerRingCount = isMobileViewport ? 6 : 12;
+    [-1, 1].forEach((hemi) => {
+      for (let i = 0; i < perHemisphere; i++) {
+        // Fibonacci hemisphere shell distribution with slight inner cortical jitter
+        const k = (i + 0.5) / perHemisphere;
+        const uz = 1 - 2 * k;
+        const rad = Math.sqrt(Math.max(0, 1 - uz * uz));
+        const theta = (2 * Math.PI * i) / GOLDEN_RATIO + (hemi > 0 ? 0.4 : 0);
 
-    hubOrder.forEach((id, hubIdx) => {
-      const hub = nodes[hubIdx];
-      const satNames = PROJECTS[id].satellites;
+        // Bias ~80% onto the folded outer shell, ~20% slightly interior medial/callosum zone
+        const isMedialInner = i % 5 === 0;
+        const ux = isMedialInner ? 0.08 + rng() * 0.2 : Math.abs(Math.cos(theta) * rad);
+        const uy = Math.sin(theta) * rad + (rng() - 0.5) * 0.14;
+        const radialScale = isMedialInner ? 0.72 + rng() * 0.16 : 0.94 + rng() * 0.11;
 
-      for (let i = 0; i < perCluster; i++) {
-        const u = rng();
-        const v = rng();
-        const theta = u * 2 * Math.PI;
-        const phi = Math.acos(2 * v - 1);
-        const shell = i < 8 ? 0.42 + rng() * 0.48 : 0.78 + rng() * 0.78;
-
-        const sx = hub.baseX + Math.sin(phi) * Math.cos(theta) * shell * 1.15;
-        const sy = hub.baseY + Math.sin(phi) * Math.sin(theta) * shell * 0.88;
-        const sz = hub.baseZ + Math.cos(phi) * shell * 1.05;
-
-        const nodeIdx = nodes.length;
+        const pt = sampleCortexPoint(hemi, ux, uy, uz, radialScale);
         nodes.push({
-          id: `${id}-sat-${i}`,
-          index: nodeIdx,
+          id: `cortex-${hemi < 0 ? 'L' : 'R'}-${i}`,
+          index: nodes.length,
           isHub: false,
-          clusterId: id,
-          label: i < satNames.length ? satNames[i] : '',
-          x: sx,
-          y: sy,
-          z: sz,
-          baseX: sx,
-          baseY: sy,
-          baseZ: sz,
-          color: hub.color,
-          radius: i < 6 ? 2.4 + rng() * 1.0 : 1.3 + rng() * 1.1,
+          hemi,
+          medial: pt.medial || isMedialInner,
+          clusterId: null,
+          label: '',
+          x: pt.x,
+          y: pt.y,
+          z: pt.z,
+          baseX: pt.x,
+          baseY: pt.y,
+          baseZ: pt.z,
+          color: '#9aa4a9',
+          radius: isMedialInner ? 1.4 + rng() * 0.7 : 1.7 + rng() * 1.15,
           phase: rng() * Math.PI * 2,
         });
-
-        if (i < (isMobileViewport ? 7 : 11)) {
-          edges.push({ a: hubIdx, b: nodeIdx, kind: 'spoke', hubId: id });
-        }
       }
     });
 
-    for (let i = 0; i < outerRingCount; i++) {
-      const t = (i / outerRingCount) * Math.PI * 2;
-      const rx = 2.45 + (rng() - 0.5) * 0.45;
-      const ry = 1.48 + (rng() - 0.5) * 0.35;
-      const rz = 1.75 + (rng() - 0.5) * 0.5;
-      const sx = Math.cos(t) * rx;
-      const sy = Math.sin(t * 2) * 0.62 + (rng() - 0.5) * 0.4;
-      const sz = Math.sin(t) * rz;
-
-      nodes.push({
-        id: `bridge-${i}`,
-        index: nodes.length,
-        isHub: false,
-        clusterId: null,
-        label: '',
-        x: sx,
-        y: sy,
-        z: sz,
-        baseX: sx,
-        baseY: sy,
-        baseZ: sz,
-        color: '#8f9aa0',
-        radius: 1.2 + rng() * 0.9,
-        phase: rng() * Math.PI * 2,
-      });
+    const edgeSet = new Set();
+    function addEdge(a, b, kind, hubId) {
+      if (a === b) return false;
+      const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+      if (edgeSet.has(key)) return false;
+      edgeSet.add(key);
+      edges.push({ a, b, kind, hubId: hubId || null });
+      return true;
     }
 
-    const edgeSet = new Set(edges.map((e) => (e.a < e.b ? `${e.a}-${e.b}` : `${e.b}-${e.a}`)));
-    const maxDist = isMobileViewport ? 1.32 : 1.06;
+    // 3) Connect each project hub to its nearest cortical neighbors & assign cluster ownership
+    const spokeLimit = isMobileViewport ? 6 : 9;
+    for (let h = 0; h < hubCount; h++) {
+      const hub = nodes[h];
+      const satNames = hub.project.satellites || [];
+      const candidates = [];
 
-    for (let i = 3; i < nodes.length; i++) {
+      for (let j = hubCount; j < nodes.length; j++) {
+        const d = Math.hypot(
+          hub.baseX - nodes[j].baseX,
+          hub.baseY - nodes[j].baseY,
+          hub.baseZ - nodes[j].baseZ
+        );
+        // Slightly prefer same-hemisphere neighbors
+        const score = d + (nodes[j].hemi === hub.hemi ? 0 : 0.45);
+        candidates.push({ j, score });
+      }
+      candidates.sort((c1, c2) => c1.score - c2.score);
+
+      for (let k = 0; k < Math.min(spokeLimit, candidates.length); k++) {
+        const target = nodes[candidates[k].j];
+        addEdge(h, target.index, 'spoke', hub.id);
+        if (!target.clusterId) {
+          target.clusterId = hub.id;
+          target.color = hub.color;
+          target.radius = Math.max(target.radius, 2.25);
+          if (k < satNames.length) target.label = satNames[k];
+        }
+      }
+    }
+
+    // Subtle inter-hub backbone chain (scales cleanly for any N >= 2)
+    for (let h = 0; h < hubCount; h++) {
+      if (hubCount > 1) {
+        addEdge(h, (h + 1) % hubCount, 'hub', null);
+      }
+    }
+
+    // 4) Local intra-hemisphere cortical edges
+    const maxIntraDist = isMobileViewport ? 1.05 : 0.92;
+    for (let i = hubCount; i < nodes.length; i++) {
+      const ni = nodes[i];
       const candidates = [];
       for (let j = i + 1; j < nodes.length; j++) {
+        const nj = nodes[j];
+        if (ni.hemi !== nj.hemi) continue;
         const d = Math.hypot(
-          nodes[i].baseX - nodes[j].baseX,
-          nodes[i].baseY - nodes[j].baseY,
-          nodes[i].baseZ - nodes[j].baseZ
+          ni.baseX - nj.baseX,
+          ni.baseY - nj.baseY,
+          ni.baseZ - nj.baseZ
         );
-        if (d < maxDist) candidates.push({ j, d });
+        if (d < maxIntraDist) candidates.push({ j, d });
       }
       candidates.sort((c1, c2) => c1.d - c2.d);
       const limit = Math.min(2, candidates.length);
       for (let k = 0; k < limit; k++) {
-        const j = candidates[k].j;
-        const key = `${i}-${j}`;
-        if (!edgeSet.has(key)) {
-          edgeSet.add(key);
-          const sameCluster = nodes[i].clusterId && nodes[i].clusterId === nodes[j].clusterId;
-          edges.push({
-            a: i,
-            b: j,
-            kind: sameCluster ? 'cluster' : 'mesh',
-            hubId: sameCluster ? nodes[i].clusterId : null,
-          });
-        }
+        const nj = nodes[candidates[k].j];
+        const sameCluster = ni.clusterId && ni.clusterId === nj.clusterId;
+        addEdge(i, nj.index, sameCluster ? 'cluster' : 'mesh', sameCluster ? ni.clusterId : null);
       }
     }
+
+    // 5) Denser cross-hemisphere bridge bundle near center (corpus callosum)
+    const leftMedial = [];
+    const rightMedial = [];
+    for (let i = hubCount; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (Math.abs(n.baseX) < 0.72 && Math.abs(n.baseZ) < 1.25 && n.baseY > -0.65 && n.baseY < 0.52) {
+        if (n.hemi < 0) leftMedial.push(n);
+        else rightMedial.push(n);
+      }
+    }
+    leftMedial.forEach((ln) => {
+      const matches = rightMedial
+        .map((rn) => ({
+          idx: rn.index,
+          d: Math.hypot(ln.baseY - rn.baseY, ln.baseZ - rn.baseZ) + Math.abs(ln.baseX + rn.baseX) * 0.4,
+        }))
+        .sort((a, b) => a.d - b.d);
+      const bridges = isMobileViewport ? 1 : 2;
+      for (let k = 0; k < Math.min(bridges, matches.length); k++) {
+        addEdge(ln.index, matches[k].idx, 'callosum', null);
+      }
+    });
 
     nodes.forEach((n) => (n.degree = 0));
     edges.forEach((e) => {
@@ -729,7 +808,7 @@
       t: 0,
       speed: 0.4 + Math.random() * 0.45,
       reverse: Math.random() > 0.5,
-      color: hubRef ? hubRef.hubColor : '#eeeeea',
+      color: hubRef ? hubRef.hubColor : '#e8ecef',
     });
   }
 
@@ -738,7 +817,7 @@
     let best = null;
     let bestDist = Infinity;
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < hubCount; i++) {
       const node = nodes[i];
       const p = projected[i];
       if (!node || !p) continue;
@@ -918,9 +997,9 @@
       ctx.lineTo(0, s * 0.75);
       ctx.lineTo(-s * sh.skew * 0.65, -s * 0.15);
       ctx.closePath();
-      ctx.fillStyle = hexToRgba('#c6d5d9', sh.alpha * 0.25);
+      ctx.fillStyle = hexToRgba('#9aa4ad', sh.alpha * 0.25);
       ctx.fill();
-      ctx.strokeStyle = hexToRgba('#eeeeea', sh.alpha);
+      ctx.strokeStyle = hexToRgba('#e8ecef', sh.alpha);
       ctx.lineWidth = 0.7;
       ctx.stroke();
       ctx.restore();
@@ -940,10 +1019,10 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Glacial silver atmospheric halo behind manifold
+    // Neutral silver atmospheric halo behind manifold
     const bgGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.min(width, height) * 0.44);
-    bgGlow.addColorStop(0, 'rgba(198, 213, 217, 0.09)');
-    bgGlow.addColorStop(0.55, 'rgba(198, 213, 217, 0.02)');
+    bgGlow.addColorStop(0, 'rgba(232, 236, 239, 0.08)');
+    bgGlow.addColorStop(0.55, 'rgba(154, 164, 173, 0.025)');
     bgGlow.addColorStop(1, 'rgba(7, 8, 9, 0)');
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, width, height);
@@ -974,12 +1053,16 @@
         }
       } else {
         if (e.kind === 'hub') {
-          color = '#eeeeea';
-          alpha = 0.22 + depthAvg * 0.16;
-          lw = 1.0;
+          color = '#e8ecef';
+          alpha = 0.2 + depthAvg * 0.15;
+          lw = 0.95;
+        } else if (e.kind === 'callosum') {
+          color = '#9aa4ad';
+          alpha = 0.13 + depthAvg * 0.18;
+          lw = 0.8;
         } else if (e.kind === 'spoke') {
           const hubProj = e.hubId ? PROJECTS[e.hubId] : null;
-          color = hubProj ? hubProj.hubColor : '#c6d5d9';
+          color = hubProj ? hubProj.hubColor : '#9aa4ad';
           alpha = 0.1 + depthAvg * 0.16;
           lw = 0.72;
         } else {
@@ -1034,22 +1117,23 @@
       ctx.save();
       ctx.translate(hx, hy);
       ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = hexToRgba('#eeeeea', intensity);
+      ctx.fillStyle = hexToRgba('#e8ecef', intensity);
       ctx.fillRect(-2, -2, 4, 4);
       ctx.restore();
     }
 
     // Pre-compute hub label bounding boxes (zero satellite overlap & clean mobile separation)
     const hubLabelBoxes = [];
-    for (let h = 0; h < 3; h++) {
+    for (let h = 0; h < hubCount; h++) {
       const hNode = nodes[h];
       const hp = projected[h];
       const baseScale = Math.max(0.75, Math.min(1.25, hp.scale / 150));
       const hr = hNode.radius * baseScale;
+      const numPrefix = String(h + 1).padStart(2, '0');
       const labelText = isMobileViewport ? hNode.mobileLabel : hNode.label.toUpperCase();
       const subText = isMobileViewport
         ? (hNode.project.archived ? 'ARCHIVED' : hNode.id === 'ugc-eval' ? '0.5B HARNESS' : 'ACTIVE')
-        : (hNode.project.archived ? '03 // ARCHIVED' : hNode.id === 'ugc-eval' ? '02 // 0.5B HARNESS' : '01 // ACTIVE');
+        : (hNode.project.archived ? `${numPrefix} // ARCHIVED` : hNode.id === 'ugc-eval' ? `${numPrefix} // 0.5B HARNESS` : `${numPrefix} // ACTIVE`);
 
       ctx.font = `700 ${isMobileViewport ? 10.5 : 13.5}px "Barlow Condensed", sans-serif`;
       const tw = ctx.measureText(labelText).width;
@@ -1093,8 +1177,8 @@
     // Gentle horizontal separation pass on mobile so neighboring plates always keep a crisp gap
     if (isMobileViewport) {
       const gap = 8;
-      for (let i = 0; i < 3; i++) {
-        for (let j = i + 1; j < 3; j++) {
+      for (let i = 0; i < hubLabelBoxes.length; i++) {
+        for (let j = i + 1; j < hubLabelBoxes.length; j++) {
           const a = hubLabelBoxes[i];
           const b = hubLabelBoxes[j];
           const overlapY = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
@@ -1205,7 +1289,7 @@
         ctx.lineWidth = 1.3;
         ctx.fillRect(-r * 0.65, -r * 0.65, r * 1.3, r * 1.3);
         ctx.strokeRect(-r * 0.65, -r * 0.65, r * 1.3, r * 1.3);
-        ctx.fillStyle = hexToRgba(isActive ? '#070809' : '#eeeeea', 0.92 * nodeAlpha);
+        ctx.fillStyle = hexToRgba(isActive ? '#070809' : '#e8ecef', 0.92 * nodeAlpha);
         ctx.fillRect(-r * 0.22, -r * 0.22, r * 0.44, r * 0.44);
         ctx.restore();
 
@@ -1226,7 +1310,7 @@
 
         ctx.font = `700 ${isMobileViewport ? 10.5 : 13.5}px "Barlow Condensed", sans-serif`;
         ctx.textAlign = box.align;
-        ctx.fillStyle = isActive ? '#070809' : hexToRgba('#eeeeea', 0.92 * nodeAlpha);
+        ctx.fillStyle = isActive ? '#070809' : hexToRgba('#e8ecef', 0.92 * nodeAlpha);
         ctx.fillText(box.labelText, box.drawX, box.drawY);
 
         ctx.font = '500 8.2px "IBM Plex Mono", monospace';
@@ -1663,8 +1747,9 @@
     { group: 'NAVIGATE', title: 'Neural Manifold (Hero)', meta: '#hero', tone: 'bone', run: () => smoothScrollTo('#hero') },
     { group: 'NAVIGATE', title: 'Selected Work Dossier', meta: '#work', tone: '', run: () => smoothScrollTo('#work') },
     { group: 'NAVIGATE', title: 'Ablation Explorer', meta: '#ablations', tone: '', run: () => smoothScrollTo('#ablations') },
-    { group: 'INSPECT NODES', title: 'Open: Looped Language Models', meta: 'NODE_01', tone: 'bone', run: () => openProjectDrawer('looped-lm') },
-    { group: 'INSPECT NODES', title: 'Open: ugc-eval-harness', meta: 'NODE_02', tone: 'ochre', run: () => openProjectDrawer('ugc-eval') },
+    { group: 'NAVIGATE', title: '03 // Log (Events, Programs, Track)', meta: '#log', tone: '', run: () => smoothScrollTo('#log') },
+    { group: 'INSPECT NODES', title: 'Open: Loop Transformer (Early Exit)', meta: 'NODE_01', tone: 'bone', run: () => openProjectDrawer('looped-lm') },
+    { group: 'INSPECT NODES', title: 'Open: UGC Eval Harness', meta: 'NODE_02', tone: 'ochre', run: () => openProjectDrawer('ugc-eval') },
     { group: 'INSPECT NODES', title: 'Open: Nocturne & trinity-engram-core', meta: 'ARCHIVED', tone: 'ochre', run: () => openProjectDrawer('nocturne') },
     {
       group: 'ABLATIONS',
@@ -1680,6 +1765,7 @@
       tone: 'ochre',
       run: () => { setMetricMode('failure'); smoothScrollTo('#ablations'); },
     },
+    { group: 'ACTIONS', title: 'Copy Email (guylanken@gmail.com)', meta: 'COPY', tone: '', run: () => copyText('guylanken@gmail.com', 'guylanken@gmail.com') },
     { group: 'ACTIONS', title: 'Copy GitHub Handle (jey-qwe)', meta: 'COPY', tone: 'bone', run: () => copyText('jey-qwe', 'jey-qwe') },
     { group: 'ACTIONS', title: 'Copy GitHub Profile URL', meta: 'COPY', tone: '', run: () => copyText('https://github.com/jey-qwe', 'github.com/jey-qwe') },
     { group: 'ACTIONS', title: 'Open GitHub (jey-qwe)', meta: 'EXTERNAL', tone: '', run: () => window.open('https://github.com/jey-qwe', '_blank', 'noopener,noreferrer') },
@@ -1688,9 +1774,9 @@
     { group: 'LAYERS', title: 'Toggle Hero Anime Backdrop [ART]', meta: 'LAYER', tone: 'bone', run: () => { if (flipArt) flipArt(); } },
     { group: 'LAYERS', title: 'Cycle Hero Backdrop (01→04)', meta: 'SHIFT+B', tone: 'bone', run: () => cycleHeroBackdrop() },
     { group: 'LAYERS', title: 'Backdrop 01: Jellyfish', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(0, true); smoothScrollTo('#hero'); } },
-    { group: 'LAYERS', title: 'Backdrop 02: Monolith', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(1, true); smoothScrollTo('#hero'); } },
-    { group: 'LAYERS', title: 'Backdrop 03: Window', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(2, true); smoothScrollTo('#hero'); } },
-    { group: 'LAYERS', title: 'Backdrop 04: Atrium', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(3, true); smoothScrollTo('#hero'); } },
+    { group: 'LAYERS', title: 'Backdrop 02: Singularity', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(1, true); smoothScrollTo('#hero'); } },
+    { group: 'LAYERS', title: 'Backdrop 03: Conservatory', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(2, true); smoothScrollTo('#hero'); } },
+    { group: 'LAYERS', title: 'Backdrop 04: Window', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(3, true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Toggle 3D Neural Manifold [MAP]', meta: 'LAYER', tone: '', run: () => { if (flipGraph) flipGraph(); } },
     { group: 'LAYERS', title: 'Toggle Dither & Scan Sweep [DTH]', meta: 'LAYER', tone: '', run: () => { if (flipDither) flipDither(); } },
     {

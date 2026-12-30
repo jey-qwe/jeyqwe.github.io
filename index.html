@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Anti-vibecode editorial pairing: Barlow Condensed (industrial brutalist) + Instrument Serif (editorial) + IBM Plex Mono (archival telemetry) -->
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070809'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23eeeeea' stroke-width='1.5'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23eeeeea'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070809'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23e8ecef' stroke-width='1.5'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23e8ecef'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -39,6 +39,7 @@
     <nav class="hud-nav mono" aria-label="Section links">
       <a href="#work" class="hud-link" data-scroll-to="#work"><span class="nav-idx">01</span> WORK</a>
       <a href="#ablations" class="hud-link" data-scroll-to="#ablations"><span class="nav-idx">02</span> ABLATIONS</a>
+      <a href="#log" class="hud-link" data-scroll-to="#log"><span class="nav-idx">03</span> LOG</a>
       <a href="https://github.com/jey-qwe" target="_blank" rel="noopener noreferrer" class="hud-link">GH <span class="hud-muted">/jey-qwe</span></a>
       <button type="button" class="hud-link hud-btn" id="open-cv-btn">CV.PDF</button>
       <button type="button" class="hud-cmd-trigger" id="open-palette-btn" aria-label="Open command palette (Ctrl+K)">
@@ -75,18 +76,18 @@
         <!-- Mini Schematic Node Tree SVG -->
         <div class="schematic-box">
           <svg width="46" height="84" viewBox="0 0 46 84" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="12" y1="8" x2="12" y2="74" stroke="#eeeeea" stroke-opacity="0.45" stroke-width="1"/>
-            <line x1="12" y1="16" x2="36" y2="16" stroke="#eeeeea" stroke-opacity="0.7" stroke-width="1"/>
-            <line x1="12" y1="42" x2="30" y2="42" stroke="#eeeeea" stroke-opacity="0.7" stroke-width="1"/>
-            <line x1="12" y1="68" x2="36" y2="68" stroke="#d4933a" stroke-opacity="0.85" stroke-width="1"/>
-            <rect x="9" y="13" width="6" height="6" fill="#eeeeea"/>
-            <rect x="33" y="13" width="6" height="6" fill="none" stroke="#eeeeea" stroke-width="1"/>
-            <rect x="9" y="39" width="6" height="6" fill="#070809" stroke="#eeeeea" stroke-width="1"/>
-            <rect x="27" y="39" width="6" height="6" fill="#eeeeea"/>
-            <rect x="9" y="65" width="6" height="6" fill="#d4933a"/>
-            <rect x="33" y="65" width="6" height="6" fill="none" stroke="#d4933a" stroke-width="1"/>
-            <circle cx="12" cy="4" r="1.5" fill="#eeeeea" fill-opacity="0.6"/>
-            <circle cx="12" cy="79" r="1.5" fill="#eeeeea" fill-opacity="0.35"/>
+            <line x1="12" y1="8" x2="12" y2="74" stroke="#e8ecef" stroke-opacity="0.45" stroke-width="1"/>
+            <line x1="12" y1="16" x2="36" y2="16" stroke="#e8ecef" stroke-opacity="0.78" stroke-width="1"/>
+            <line x1="12" y1="42" x2="30" y2="42" stroke="#e8ecef" stroke-opacity="0.78" stroke-width="1"/>
+            <line x1="12" y1="68" x2="36" y2="68" stroke="#9aa4ad" stroke-opacity="0.85" stroke-width="1" stroke-dasharray="2 2"/>
+            <rect x="9" y="13" width="6" height="6" fill="#e8ecef"/>
+            <rect x="33" y="13" width="6" height="6" fill="none" stroke="#e8ecef" stroke-width="1"/>
+            <rect x="9" y="39" width="6" height="6" fill="#070809" stroke="#e8ecef" stroke-width="1"/>
+            <rect x="27" y="39" width="6" height="6" fill="#e8ecef"/>
+            <rect x="9" y="65" width="6" height="6" fill="#9aa4ad"/>
+            <rect x="33" y="65" width="6" height="6" fill="none" stroke="#9aa4ad" stroke-width="1"/>
+            <circle cx="12" cy="4" r="1.5" fill="#e8ecef" fill-opacity="0.6"/>
+            <circle cx="12" cy="79" r="1.5" fill="#9aa4ad" fill-opacity="0.45"/>
           </svg>
           <span class="schematic-caption">NODE.MAP</span>
         </div>
@@ -94,15 +95,15 @@
         <!-- 4-point star sparkle registration glyphs -->
         <div class="glyph-cluster">
           <svg width="26" height="44" viewBox="0 0 26 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M13 0L14.3 9.7L24 11L14.3 12.3L13 22L11.7 12.3L2 11L11.7 9.7L13 0Z" fill="#eeeeea" fill-opacity="0.85"/>
-            <path d="M7 28L7.8 33.2L13 34L7.8 34.8L7 40L6.2 34.8L1 34L6.2 33.2L7 28Z" fill="#eeeeea" fill-opacity="0.45"/>
-            <rect x="19" y="32" width="4" height="4" fill="#eeeeea" fill-opacity="0.7"/>
+            <path d="M13 0L14.3 9.7L24 11L14.3 12.3L13 22L11.7 12.3L2 11L11.7 9.7L13 0Z" fill="#e8ecef" fill-opacity="0.85"/>
+            <path d="M7 28L7.8 33.2L13 34L7.8 34.8L7 40L6.2 34.8L1 34L6.2 33.2L7 28Z" fill="#9aa4ad" fill-opacity="0.55"/>
+            <rect x="19" y="32" width="4" height="4" fill="#e8ecef" fill-opacity="0.72"/>
           </svg>
         </div>
 
         <!-- Crisp Archival Barcode SVG -->
         <div class="barcode-wrap">
-          <svg width="52" height="22" viewBox="0 0 52 22" fill="#eeeeea" fill-opacity="0.82" xmlns="http://www.w3.org/2000/svg">
+          <svg width="52" height="22" viewBox="0 0 52 22" fill="#e8ecef" fill-opacity="0.82" xmlns="http://www.w3.org/2000/svg">
             <rect x="0" y="0" width="2" height="22"/>
             <rect x="4" y="0" width="1" height="22"/>
             <rect x="7" y="0" width="3" height="22"/>
@@ -132,9 +133,9 @@
 
         <!-- Pixelated grayscale calibration ramp (Ref #1 nod) -->
         <div class="calib-ramp" aria-hidden="true">
-          <span style="background:#eeeeea"></span>
-          <span style="background:#c4c7c9"></span>
-          <span style="background:#969a9d"></span>
+          <span style="background:#e8ecef"></span>
+          <span style="background:#c4cbd1"></span>
+          <span style="background:#9aa4ad"></span>
           <span style="background:#6d7174"></span>
           <span style="background:#4b4e51"></span>
           <span style="background:#2f3134"></span>
@@ -240,38 +241,38 @@
             <span>3 ENTRIES</span>
           </div>
           <h2 id="work-heading" class="section-title">SELECTED <em>WORK</em></h2>
-          <p class="section-sub">Three nodes pulled from the manifold — active research, empirical evaluation harnesses, and archived multi-agent architecture.</p>
+          <p class="section-sub">Three nodes pulled from the manifold active research, empirical evaluation harnesses, and archived multi-agent architecture.</p>
         </div>
 
-        <!-- Panoramic Archival Visual Plate (matches native 2.4:1 ratio of bg-monolith.jpg) -->
-        <figure class="editorial-plate" aria-label="Atmospheric monolith plate">
-          <img src="assets/bg-monolith.jpg" alt="Solitary figure facing a distant floating monolith under overcast skies" class="editorial-plate-img" loading="lazy" />
+        <!-- Panoramic Archival Visual Plate -->
+        <figure class="editorial-plate" aria-label="Monochrome window portrait plate">
+          <img src="assets/bg-window.jpg" alt="Monochrome portrait framed against a bright window" class="editorial-plate-img" style="object-position:50% 24%" loading="lazy" />
           <div class="editorial-plate-scrim" aria-hidden="true"></div>
           <span class="card-cross cc-tl" aria-hidden="true">+</span>
           <span class="card-cross cc-br" aria-hidden="true">+</span>
           <figcaption class="editorial-plate-cap mono">
             <span class="plate-inv-sm">FIG.01</span>
-            <span>MONOLITH // ARCHIVAL REFERENCE</span>
+            <span>WINDOW // ARCHIVAL STUDY</span>
             <button type="button" class="plate-swap-btn" id="plate-use-bg-btn">SET AS HERO ↗</button>
           </figcaption>
         </figure>
 
         <div class="work-grid">
-          <!-- Entry 01: Looped Language Models -->
-          <article class="work-card" data-open-project="looped-lm" tabindex="0" role="button" aria-label="Open details for Looped Language Models">
+          <!-- Entry 01: Loop Transformer (Early Exit) -->
+          <article class="work-card" data-open-project="looped-lm" tabindex="0" role="button" aria-label="Open details for Loop Transformer (Early Exit)">
             <span class="card-cross cc-tl" aria-hidden="true">+</span>
             <span class="card-cross cc-br" aria-hidden="true">+</span>
             <div class="card-top">
               <span class="card-big-num">01</span>
               <span class="tag tag-bone mono">RESEARCH / IN PROGRESS</span>
             </div>
-            <div class="card-node-line mono">NODE_01 // WEIGHT-TIED RECURRENCE</div>
-            <h3 class="card-title">Looped Language Models</h3>
-            <p class="card-summary">Research project exploring looped/recurrent transformer architectures (trained on Google Colab).</p>
+            <div class="card-node-line mono">NODE_01 // 1.6M · L=2 · Tmax=4 · MOD 23</div>
+            <h3 class="card-title">Loop Transformer (Early Exit)</h3>
+            <p class="card-summary">1.6M looped Transformer (PyTorch, Colab, 20k steps) with Ouro-style entropy-regularized early exit. ≥2 loops cut on_eq CE 0.6346 → 0.0009 (1.5865 val loss; min 1.568); gate_q adapted to difficulty (2.877 vs 2.519) but lagged static_T=2 efficiency (2.668 vs 2.0 loops).</p>
             <div class="card-meta mono">
-              <span>RECURRENT DEPTH</span>
+              <span>1.5865 VAL LOSS</span>
+              <span>PYTORCH</span>
               <span>COLAB</span>
-              <span>PYTHON</span>
             </div>
             <div class="card-footer mono">
               <span class="card-action">OPEN DOSSIER <span class="arrow">↗</span></span>
@@ -279,21 +280,21 @@
             </div>
           </article>
 
-          <!-- Entry 02: ugc-eval-harness -->
-          <article class="work-card" data-open-project="ugc-eval" tabindex="0" role="button" aria-label="Open details for ugc-eval-harness">
+          <!-- Entry 02: UGC Eval Harness -->
+          <article class="work-card" data-open-project="ugc-eval" tabindex="0" role="button" aria-label="Open details for UGC Eval Harness">
             <span class="card-cross cc-tl" aria-hidden="true">+</span>
             <span class="card-cross cc-br" aria-hidden="true">+</span>
             <div class="card-top">
               <span class="card-big-num">02</span>
               <span class="tag tag-ochre mono">EMPIRICAL / NEGATIVE RESULT</span>
             </div>
-            <div class="card-node-line mono">NODE_02 // QWEN2.5-0.5B HARNESS</div>
-            <h3 class="card-title">ugc-eval-harness</h3>
-            <p class="card-summary">Empirical evaluation harness testing SVD null-space projection on Qwen2.5-0.5B.</p>
+            <div class="card-node-line mono">NODE_02 // QWEN2.5-0.5B · 6-REGIME EVAL</div>
+            <h3 class="card-title">UGC Eval Harness</h3>
+            <p class="card-summary">6-regime eval protocol (PyTorch, Transformers, pycma, NumPy/SciPy; calib_n=30, eval_n=70). On Qwen2.5-0.5B, prefill_only hit 97.1% vs 0.0% contrastive SVD (broken JSON 14.3% → 2.9%, Macro-F1 0.115 → 0.164, latency 893 → 551 ms); CMA-ES overfit to 17.1% eval Happy Path.</p>
             <div class="card-meta mono">
-              <span>eval_n=70</span>
-              <span>calib_n=30</span>
-              <span>SVD</span>
+              <span>97.1% VS 0.0%</span>
+              <span>0.164 F1</span>
+              <span>551 MS</span>
             </div>
             <div class="card-footer mono">
               <span class="card-action">OPEN DOSSIER <span class="arrow">↗</span></span>
@@ -301,21 +302,21 @@
             </div>
           </article>
 
-          <!-- Entry 03: Nocturne & trinity-engram-core -->
+          <!-- Entry 03: Nocturne / trinity-engram-core -->
           <article class="work-card is-archived" data-open-project="nocturne" tabindex="0" role="button" aria-label="Open details for Nocturne and trinity-engram-core">
             <span class="card-cross cc-tl" aria-hidden="true">+</span>
             <span class="card-cross cc-br" aria-hidden="true">+</span>
             <div class="card-top">
               <span class="card-big-num">03</span>
-              <span class="tag tag-ochre mono">ARCHIVED</span>
+              <span class="tag tag-ochre mono">ARCHIVED / POST-AUDIT</span>
             </div>
-            <div class="card-node-line mono">NODE_03 // MULTI-AGENT CORE</div>
+            <div class="card-node-line mono">NODE_03 // RUST MCP · 4-AGENT HARNESS</div>
             <h3 class="card-title">Nocturne &amp; trinity-engram-core</h3>
-            <p class="card-summary">Multi-agent system (katib, muezzin, haq ai, mahoraga) with a Rust binary core and async Python client.</p>
+            <p class="card-summary">Post-mortem audit of 4-agent harness (katib, muezzin, haq_ai, mahoraga; 80/20 context budgeting). Archived after finding test-set leakage, reward hacking, and non-stationary baselines. Core kept: Rust JSON-RPC 2.0 MCP server (O(1) lookup), async Python client, FAISS &amp; FastMCP Router.</p>
             <div class="card-meta mono">
-              <span>RUST BINARY</span>
-              <span>ASYNC PY</span>
-              <span>4 AGENTS</span>
+              <span>RUST O(1) MCP</span>
+              <span>FAISS</span>
+              <span>FASTMCP</span>
             </div>
             <div class="card-footer mono">
               <span class="card-action">OPEN DOSSIER <span class="arrow">↗</span></span>
@@ -354,6 +355,19 @@
             </button>
           </div>
         </div>
+
+        <!-- Panoramic Event Horizon Plate (mode collapse visual motif above Ablation Explorer) -->
+        <figure class="editorial-plate" aria-label="Event horizon collapse motif plate">
+          <img src="assets/bg-singularity.jpg" alt="Monochrome gravitational lens black hole over dark clouds" class="editorial-plate-img" style="object-position:50% 48%" loading="lazy" />
+          <div class="editorial-plate-scrim" aria-hidden="true"></div>
+          <span class="card-cross cc-tl" aria-hidden="true">+</span>
+          <span class="card-cross cc-br" aria-hidden="true">+</span>
+          <figcaption class="editorial-plate-cap mono">
+            <span class="plate-inv-sm">FIG.02</span>
+            <span>SINGULARITY // MODE COLLAPSE BOUNDARY</span>
+            <button type="button" class="plate-swap-btn" data-set-hero="1">SET AS HERO ↗</button>
+          </figcaption>
+        </figure>
 
         <div class="ablation-panel">
           <!-- Meta telemetry strip -->
@@ -438,6 +452,145 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         SECTION 03: LOG (Pragmatic Track — Monochrome HUD)
+         ================================================================ -->
+    <section id="log" class="content-section" aria-labelledby="log-heading">
+      <div class="section-watermark" aria-hidden="true">LOG_03</div>
+
+      <div class="section-shell">
+        <div class="section-header">
+          <div class="section-kicker mono">
+            <span class="plate-inv-sm">03</span>
+            <span>PRAGMATIC TRACK &amp; FIELD LOG</span>
+            <span class="kicker-rule" aria-hidden="true"></span>
+            <span>SEMEY, KZ · OPEN TO REMOTE</span>
+          </div>
+          <h2 id="log-heading" class="section-title">03 // <em>LOG</em></h2>
+          <p class="section-sub mono">Technical College (Software &amp; Information Systems, exp. 2027) · guylanken@gmail.com</p>
+        </div>
+
+        <!-- Quiet Study Plate above Field Log -->
+        <figure class="editorial-plate" aria-label="Monochrome backlit conservatory plate">
+          <img src="assets/bg-conservatory.jpg" alt="Silhouette beside a backlit tall window surrounded by white flowers in monochrome" class="editorial-plate-img" style="object-position:50% 38%" loading="lazy" />
+          <div class="editorial-plate-scrim" aria-hidden="true"></div>
+          <span class="card-cross cc-tl" aria-hidden="true">+</span>
+          <span class="card-cross cc-br" aria-hidden="true">+</span>
+          <figcaption class="editorial-plate-cap mono">
+            <span class="plate-inv-sm">FIG.03</span>
+            <span>CONSERVATORY // FIELD LOG</span>
+            <button type="button" class="plate-swap-btn" data-set-hero="2">SET AS HERO ↗</button>
+          </figcaption>
+        </figure>
+
+        <div class="log-grid">
+          <!-- Column 1: Events & Hubs -->
+          <div class="log-col">
+            <div class="log-col-head mono">
+              <svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="11" stroke="currentColor" stroke-width="1.2"/>
+                <line x1="2" y1="6.5" x2="14" y2="6.5" stroke="currentColor" stroke-width="1.2"/>
+                <line x1="5" y1="1.5" x2="5" y2="4" stroke="currentColor" stroke-width="1.2"/>
+                <line x1="11" y1="1.5" x2="11" y2="4" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              <span>EVENTS &amp; HUBS</span>
+            </div>
+            <ul class="log-list mono">
+              <li class="log-item">
+                <span class="log-date">2026</span>
+                <div class="log-body">
+                  <strong>GITEX AI Kazakhstan 2026</strong>
+                  <span>Student Delegate Pass</span>
+                </div>
+              </li>
+              <li class="log-item">
+                <span class="log-date">HUB</span>
+                <div class="log-body">
+                  <strong>Semey Hub</strong>
+                  <span>AI Creator Workshop</span>
+                </div>
+              </li>
+              <li class="log-item">
+                <span class="log-date">LAB</span>
+                <div class="log-body">
+                  <strong>Abai IT Valley</strong>
+                  <span>Practical training</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Column 2: Programs -->
+          <div class="log-col">
+            <div class="log-col-head mono">
+              <svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="8" cy="8" r="1.6" fill="currentColor"/>
+              </svg>
+              <span>PROGRAMS</span>
+            </div>
+            <ul class="log-list mono">
+              <li class="log-item">
+                <span class="log-date">DEV</span>
+                <div class="log-body">
+                  <strong>NVIDIA Developer Program</strong>
+                  <span>Member</span>
+                </div>
+              </li>
+              <li class="log-item">
+                <span class="log-date">GDG</span>
+                <div class="log-body">
+                  <strong>Google Developer Groups</strong>
+                  <span>Community member</span>
+                </div>
+              </li>
+              <li class="log-item">
+                <span class="log-date">KZ</span>
+                <div class="log-body">
+                  <strong>Astana Hub</strong>
+                  <span>Ecosystem participant</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Column 3: Next Track -->
+          <div class="log-col">
+            <div class="log-col-head mono">
+              <svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <polyline points="2.5,12 6.5,8 9.5,10 13.5,4.5" stroke="currentColor" stroke-width="1.2"/>
+                <polyline points="10,4.5 13.5,4.5 13.5,8" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              <span>NEXT TRACK</span>
+            </div>
+            <ul class="log-list mono">
+              <li class="log-item">
+                <span class="log-date">JP</span>
+                <div class="log-body">
+                  <strong>EJU Course 2</strong>
+                  <span>Japanese exam preparation</span>
+                </div>
+              </li>
+              <li class="log-item">
+                <span class="log-date">DSA</span>
+                <div class="log-body">
+                  <strong>LeetCode + Math / Systems</strong>
+                  <span>Algorithms, linear algebra &amp; low-level ML practice</span>
+                </div>
+              </li>
+              <li class="log-item">
+                <span class="log-date">2027</span>
+                <div class="log-body">
+                  <strong>Remote Research Internships</strong>
+                  <span>Open · Semey, Kazakhstan</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- FOOTER -->
@@ -450,6 +603,8 @@
       <div class="footer-links mono">
         <a href="#work" data-scroll-to="#work">WORK</a>
         <a href="#ablations" data-scroll-to="#ablations">ABLATIONS</a>
+        <a href="#log" data-scroll-to="#log">LOG</a>
+        <a href="mailto:guylanken@gmail.com">EMAIL</a>
         <a href="https://github.com/jey-qwe" target="_blank" rel="noopener noreferrer">GITHUB (jey-qwe)</a>
         <button type="button" class="footer-btn" id="footer-cv-btn">CV.PDF</button>
         <button type="button" class="footer-btn" id="footer-cmd-btn">⌘K</button>
@@ -487,8 +642,8 @@
     <div class="cv-modal-head">
       <div>
         <div class="mono cv-kicker">CURRICULUM VITAE // PRINTABLE ARCHIVE</div>
-        <h2 id="cv-modal-title" class="cv-name">JeyQwe</h2>
-        <p class="cv-sub mono">AI Engineer · ML Systems · Rust / Python · github.com/jey-qwe</p>
+        <h2 id="cv-modal-title" class="cv-name">JEYQWE</h2>
+        <p class="cv-sub mono">Semey, Kazakhstan · Open to Remote Research Internships · guylanken@gmail.com · github.com/jey-qwe</p>
       </div>
       <div class="cv-actions mono">
         <button type="button" class="drawer-primary-btn" id="print-cv-btn">PRINT / SAVE PDF</button>
@@ -497,40 +652,54 @@
     </div>
     <div class="cv-modal-body">
       <section class="cv-block">
-        <h3 class="mono cv-section-label">FOCUS</h3>
-        <p>Building evaluation harnesses, looped/recurrent language model architectures, and low-level ML systems with Rust cores and async Python interfaces.</p>
+        <h3 class="mono cv-section-label">EDUCATION &amp; RESEARCH INTERESTS</h3>
+        <p><strong>Technical College — Software &amp; Information Systems</strong> (Kazakhstan, Expected Graduation: 2027)</p>
+        <p style="margin-top:6px;">Looped / Recurrent-Depth Transformers, Adaptive Early Exit, Mechanistic Interpretability, Activation Steering, Deterministic LLM Evaluation, Negative Results &amp; Failure Modes.</p>
       </section>
       <section class="cv-block">
-        <h3 class="mono cv-section-label">SELECTED PROJECTS &amp; RESEARCH</h3>
+        <h3 class="mono cv-section-label">RESEARCH &amp; INDEPENDENT EXPERIMENTS</h3>
         <div class="cv-item">
           <div class="cv-item-top">
-            <strong>Looped Language Models</strong>
-            <span class="tag tag-bone mono">RESEARCH / IN PROGRESS</span>
+            <strong>Loop Transformer (Early Exit)</strong>
+            <span class="tag tag-bone mono">PYTORCH · GOOGLE COLAB</span>
           </div>
-          <p>Research project exploring looped/recurrent transformer architectures, trained on Google Colab.</p>
+          <p>1.6M-parameter looped Transformer (L=2, T_max=4) with entropy-regularized early-exit gating inspired by Ouro (arXiv:2510.25741); trained 20k steps on modular arithmetic (mod 23). Moving to ≥2 loops cut on_eq cross-entropy 0.6346 → 0.0009 (val_loss 1.5865; min 1.568; off_eq ~2.12). gate_q (q=0.5) adapted to difficulty (2.877 vs 2.519) but used 2.668 mean loops vs 2.0 for static_T=2 (val_loss 1.5869). Logged init/checkpointing bugs and open limitations (unresolved L=3, single seed, no KV-cache modeling).</p>
         </div>
         <div class="cv-item">
           <div class="cv-item-top">
-            <strong>ugc-eval-harness</strong>
+            <strong>UGC Eval Harness</strong>
             <span class="tag tag-ochre mono">EMPIRICAL / NEGATIVE RESULT</span>
           </div>
-          <p>Empirical evaluation harness testing SVD null-space projection on Qwen2.5-0.5B (eval_n=70, calib_n=30). prefill_only preserved 97.1% happy path (0.164 Macro F1, 2.9% broken JSON); nullspace_only and nullspace_uniform collapsed to 0.0% happy path (100.0% broken JSON); CMA-ES overfit at 17.1% eval happy path.</p>
+          <p>Reproducible 6-regime evaluation protocol isolating baseline, assistant prefill, paired difference-in-means SVD null-space projection, and CMA-ES per-layer calibration (calib_n=30, eval_n=70). On Qwen2.5-0.5B (Colab T4, fp16): prefill_only raised Happy Path 85.7% → 97.1% (+11.4 pp), cut broken JSON 14.3% → 2.9%, raised Macro-F1 0.115 → 0.164 (+42.6%), and reduced mean latency 893 ms → 551 ms (−38.3%). Contrastive SVD collapsed JSON to 0.0% (0.000 F1); CMA-ES overfit from 100.0% calib JSON to 17.1% eval Happy Path (vs −57.1 pp B-FRR, 60.0% → 2.9%, in synthetic unit-test validation).</p>
         </div>
         <div class="cv-item">
           <div class="cv-item-top">
-            <strong>Nocturne &amp; trinity-engram-core</strong>
-            <span class="tag tag-ochre mono">ARCHIVED</span>
+            <strong>Post-Mortem Audit: Nocturne</strong>
+            <span class="tag tag-ochre mono">ARCHIVED (POST-AUDIT)</span>
           </div>
-          <p>Multi-agent system (katib, muezzin, haq ai, mahoraga) built with a Rust binary core and async Python client.</p>
+          <p>Audited an earlier 4-agent memory harness (katib, muezzin, haq_ai, mahoraga) with typed memory cards and strict 80/20 context-window budgeting. Identified test-set leakage, reward hacking in self-labeling, and non-stationary baselines; archived to prioritize deterministic eval infrastructure.</p>
         </div>
       </section>
       <section class="cv-block">
-        <h3 class="mono cv-section-label">STACK</h3>
-        <p class="mono cv-stack">Rust · Python (Async) · PyTorch / Transformers · Empirical Evaluation · Multi-Agent Systems · Google Colab</p>
+        <h3 class="mono cv-section-label">SELECTED ENGINEERING SYSTEMS</h3>
+        <div class="cv-item">
+          <div class="cv-item-top">
+            <strong>trinity-engram-core &amp; FastMCP Router</strong>
+            <span class="tag tag-bone mono">RUST · PYTHON · FASTMCP</span>
+          </div>
+          <p>Episodic memory MCP server in Rust over JSON-RPC 2.0 with O(1) hash-map lookup paired with an async Python client and FAISS vector retrieval. Centralized Python FastMCP server with capability-based agent authorization and hybrid query routing between local Ollama models and cloud APIs.</p>
+        </div>
       </section>
       <section class="cv-block">
-        <h3 class="mono cv-section-label">LINKS</h3>
-        <p class="mono">GitHub: <a href="https://github.com/jey-qwe" target="_blank" rel="noopener noreferrer" class="accent-link">github.com/jey-qwe</a></p>
+        <h3 class="mono cv-section-label">TECHNICAL SKILLS &amp; LANGUAGES</h3>
+        <p class="mono cv-stack">Languages: Python, Rust, SQL</p>
+        <p class="mono cv-stack" style="margin-top:4px;">ML &amp; Research: PyTorch, Transformers, NumPy, SciPy, pycma, Pydantic, Looped Transformers, Adaptive Early Exit, SVD Null-Space Projection, Activation Hooks</p>
+        <p class="mono cv-stack" style="margin-top:4px;">Infra &amp; Retrieval: FAISS, Qdrant, FastMCP, JSON-RPC 2.0, Ollama, Git, Linux, Google Colab / Kaggle</p>
+        <p class="mono cv-stack" style="margin-top:4px;">Human Languages: English (Fluent / Technical), Russian (Native), Kazakh (Native), Japanese (Reading &amp; Grammar)</p>
+      </section>
+      <section class="cv-block">
+        <h3 class="mono cv-section-label">LINKS &amp; CONTACT</h3>
+        <p class="mono">Email: <a href="mailto:guylanken@gmail.com" class="accent-link">guylanken@gmail.com</a> · GitHub: <a href="https://github.com/jey-qwe" target="_blank" rel="noopener noreferrer" class="accent-link">github.com/jey-qwe</a></p>
       </section>
     </div>
   </div>

@@ -357,13 +357,13 @@
       opacity: '0.52',
     },
     {
-      id: 'window',
+      id: 'blossom',
       code: '04/04',
-      label: 'WINDOW',
-      url: "url('assets/bg-window.jpg')",
-      pos: '50% 24%',
-      filter: 'grayscale(100%) contrast(1.08) brightness(0.74)',
-      opacity: '0.5',
+      label: 'BLOSSOM',
+      url: "url('assets/bg-blossom.jpg')",
+      pos: '50% 45%',
+      filter: 'grayscale(100%) contrast(1.08) brightness(0.76)',
+      opacity: '0.52',
     },
   ];
 
@@ -1776,7 +1776,7 @@
     { group: 'LAYERS', title: 'Backdrop 01: Jellyfish', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(0, true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Backdrop 02: Singularity', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(1, true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Backdrop 03: Conservatory', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(2, true); smoothScrollTo('#hero'); } },
-    { group: 'LAYERS', title: 'Backdrop 04: Window', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(3, true); smoothScrollTo('#hero'); } },
+    { group: 'LAYERS', title: 'Backdrop 04: Blossom', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(3, true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Toggle 3D Neural Manifold [MAP]', meta: 'LAYER', tone: '', run: () => { if (flipGraph) flipGraph(); } },
     { group: 'LAYERS', title: 'Toggle Dither & Scan Sweep [DTH]', meta: 'LAYER', tone: '', run: () => { if (flipDither) flipDither(); } },
     {

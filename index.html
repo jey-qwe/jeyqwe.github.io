@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JeyQwe — AI Systems · Archival Index</title>
   <meta name="description" content="Interactive archival portfolio of JeyQwe — AI Engineer specializing in evaluation harnesses, looped transformer architectures, and low-level ML systems in Rust and Python." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="JeyQwe — AI Systems · Archival Index" />
+  <meta property="og:description" content="Looped transformers, deterministic LLM evaluation harnesses, and low-level ML systems in Rust and Python." />
+  <meta property="og:image" content="assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JeyQwe — AI Systems · Archival Index" />
+  <meta name="twitter:description" content="Looped transformers, deterministic LLM evaluation harnesses, and low-level ML systems in Rust and Python." />
+  <meta name="twitter:image" content="assets/og-card.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Anti-vibecode editorial pairing: Barlow Condensed (industrial brutalist) + Instrument Serif (editorial) + IBM Plex Mono (archival telemetry) -->
@@ -156,6 +166,7 @@
         <div class="layer-console" role="group" aria-label="Toggle hero visual layers">
           <button type="button" class="layer-btn is-on" id="toggle-art-btn" aria-pressed="true" title="Toggle background art">ART</button>
           <button type="button" class="layer-btn is-on" id="toggle-graph-btn" aria-pressed="true" title="Toggle 3D manifold">MAP</button>
+          <button type="button" class="layer-btn" id="toggle-ascii-btn" aria-pressed="false" title="Toggle ASCII cortex mode (Shift+A)">ASC</button>
           <button type="button" class="layer-btn is-on" id="toggle-dither-btn" aria-pressed="true" title="Toggle dither/scanline">DTH</button>
           <button type="button" class="layer-btn layer-cycle-btn" id="cycle-art-btn" title="Cycle background artwork (Shift+B)">01/04</button>
         </div>
@@ -202,19 +213,8 @@
           </div>
         </div>
 
-        <div class="hero-legend mono" aria-label="Hub node status legend">
-          <button type="button" class="legend-item" data-focus-node="looped-lm">
-            <span class="legend-sq is-bone"></span>
-            <span class="legend-label">01 LOOPED LM</span>
-          </button>
-          <button type="button" class="legend-item" data-focus-node="ugc-eval">
-            <span class="legend-sq is-ice"></span>
-            <span class="legend-label">02 UGC-EVAL</span>
-          </button>
-          <button type="button" class="legend-item" data-focus-node="nocturne">
-            <span class="legend-sq is-ochre"></span>
-            <span class="legend-label">03 NOCTURNE</span>
-          </button>
+        <div class="hero-legend mono" id="hero-legend" aria-label="Hub node status legend">
+          <!-- Rendered dynamically from data.js -->
           <button type="button" class="legend-item mobile-cycle-btn" id="mobile-cycle-art-btn" aria-label="Cycle hero background artwork">
             <span class="legend-label" id="mobile-art-label">BG 01/04</span>
           </button>
@@ -238,7 +238,7 @@
             <span class="plate-inv-sm">01</span>
             <span>SYSTEMS &amp; RESEARCH DOSSIER</span>
             <span class="kicker-rule" aria-hidden="true"></span>
-            <span>3 ENTRIES</span>
+            <span id="work-count">3 ENTRIES</span>
           </div>
           <h2 id="work-heading" class="section-title">SELECTED <em>WORK</em></h2>
           <p class="section-sub">Three nodes pulled from the manifold active research, empirical evaluation harnesses, and archived multi-agent architecture.</p>
@@ -257,72 +257,8 @@
           </figcaption>
         </figure>
 
-        <div class="work-grid">
-          <!-- Entry 01: Loop Transformer (Early Exit) -->
-          <article class="work-card" data-open-project="looped-lm" tabindex="0" role="button" aria-label="Open details for Loop Transformer (Early Exit)">
-            <span class="card-cross cc-tl" aria-hidden="true">+</span>
-            <span class="card-cross cc-br" aria-hidden="true">+</span>
-            <div class="card-top">
-              <span class="card-big-num">01</span>
-              <span class="tag tag-bone mono">RESEARCH / IN PROGRESS</span>
-            </div>
-            <div class="card-node-line mono">NODE_01 // 1.6M · L=2 · Tmax=4 · MOD 23</div>
-            <h3 class="card-title">Loop Transformer (Early Exit)</h3>
-            <p class="card-summary">1.6M looped Transformer (PyTorch, Colab, 20k steps) with Ouro-style entropy-regularized early exit. ≥2 loops cut on_eq CE 0.6346 → 0.0009 (1.5865 val loss; min 1.568); gate_q adapted to difficulty (2.877 vs 2.519) but lagged static_T=2 efficiency (2.668 vs 2.0 loops).</p>
-            <div class="card-meta mono">
-              <span>1.5865 VAL LOSS</span>
-              <span>PYTORCH</span>
-              <span>COLAB</span>
-            </div>
-            <div class="card-footer mono">
-              <span class="card-action">OPEN DOSSIER <span class="arrow">↗</span></span>
-              <button type="button" class="card-focus-btn" data-focus-node="looped-lm" title="Locate in 3D graph">LOCATE</button>
-            </div>
-          </article>
-
-          <!-- Entry 02: UGC Eval Harness -->
-          <article class="work-card" data-open-project="ugc-eval" tabindex="0" role="button" aria-label="Open details for UGC Eval Harness">
-            <span class="card-cross cc-tl" aria-hidden="true">+</span>
-            <span class="card-cross cc-br" aria-hidden="true">+</span>
-            <div class="card-top">
-              <span class="card-big-num">02</span>
-              <span class="tag tag-ochre mono">EMPIRICAL / NEGATIVE RESULT</span>
-            </div>
-            <div class="card-node-line mono">NODE_02 // QWEN2.5-0.5B · 6-REGIME EVAL</div>
-            <h3 class="card-title">UGC Eval Harness</h3>
-            <p class="card-summary">6-regime eval protocol (PyTorch, Transformers, pycma, NumPy/SciPy; calib_n=30, eval_n=70). On Qwen2.5-0.5B, prefill_only hit 97.1% vs 0.0% contrastive SVD (broken JSON 14.3% → 2.9%, Macro-F1 0.115 → 0.164, latency 893 → 551 ms); CMA-ES overfit to 17.1% eval Happy Path.</p>
-            <div class="card-meta mono">
-              <span>97.1% VS 0.0%</span>
-              <span>0.164 F1</span>
-              <span>551 MS</span>
-            </div>
-            <div class="card-footer mono">
-              <span class="card-action">OPEN DOSSIER <span class="arrow">↗</span></span>
-              <button type="button" class="card-focus-btn" data-focus-node="ugc-eval" title="Locate in 3D graph">LOCATE</button>
-            </div>
-          </article>
-
-          <!-- Entry 03: Nocturne / trinity-engram-core -->
-          <article class="work-card is-archived" data-open-project="nocturne" tabindex="0" role="button" aria-label="Open details for Nocturne and trinity-engram-core">
-            <span class="card-cross cc-tl" aria-hidden="true">+</span>
-            <span class="card-cross cc-br" aria-hidden="true">+</span>
-            <div class="card-top">
-              <span class="card-big-num">03</span>
-              <span class="tag tag-ochre mono">ARCHIVED / POST-AUDIT</span>
-            </div>
-            <div class="card-node-line mono">NODE_03 // RUST MCP · 4-AGENT HARNESS</div>
-            <h3 class="card-title">Nocturne &amp; trinity-engram-core</h3>
-            <p class="card-summary">Post-mortem audit of 4-agent harness (katib, muezzin, haq_ai, mahoraga; 80/20 context budgeting). Archived after finding test-set leakage, reward hacking, and non-stationary baselines. Core kept: Rust JSON-RPC 2.0 MCP server (O(1) lookup), async Python client, FAISS &amp; FastMCP Router.</p>
-            <div class="card-meta mono">
-              <span>RUST O(1) MCP</span>
-              <span>FAISS</span>
-              <span>FASTMCP</span>
-            </div>
-            <div class="card-footer mono">
-              <span class="card-action">OPEN DOSSIER <span class="arrow">↗</span></span>
-              <button type="button" class="card-focus-btn" data-focus-node="nocturne" title="Locate in 3D graph">LOCATE</button>
-            </div>
-          </article>
+        <div class="work-grid" id="work-grid">
+          <!-- Rendered dynamically from data.js (single source of truth) -->
         </div>
       </div>
     </section>
@@ -343,10 +279,10 @@
               <span>QWEN2.5-0.5B</span>
             </div>
             <h2 id="ablations-heading" class="section-title">ABLATION <em>EXPLORER</em></h2>
-            <p class="section-sub mono">ugc-eval-harness · Qwen2.5-0.5B · eval_n=70 · calib_n=30</p>
+            <p class="section-sub mono" id="ablation-subtitle">ugc-eval-harness · Qwen2.5-0.5B · eval_n=70 · calib_n=30</p>
           </div>
 
-          <div class="ablation-toggle" role="tablist" aria-label="Ablation metric view">
+          <div class="ablation-toggle" role="tablist" aria-label="Ablation metric view" id="ablation-metric-toggle">
             <button type="button" role="tab" aria-selected="true" class="toggle-btn mono is-active" data-metric-mode="happy">
               Happy Path %
             </button>
@@ -354,6 +290,12 @@
               Failure Mode / Macro F1
             </button>
           </div>
+        </div>
+
+        <!-- Dual-experiment switcher (UGC Eval ↔ Loop Transformer) -->
+        <div class="exp-switcher mono" role="tablist" aria-label="Select experiment dataset">
+          <button type="button" role="tab" aria-selected="true" class="exp-tab is-active" data-exp-id="ugc-eval">EXP_01 // UGC-EVAL (0.5B)</button>
+          <button type="button" role="tab" aria-selected="false" class="exp-tab" data-exp-id="loop-lm">EXP_02 // LOOP TRANSFORMER (1.6M)</button>
         </div>
 
         <!-- Panoramic Event Horizon Plate (mode collapse visual motif above Ablation Explorer) -->
@@ -371,7 +313,7 @@
 
         <div class="ablation-panel">
           <!-- Meta telemetry strip -->
-          <div class="ablation-strip mono">
+          <div class="ablation-strip mono" id="ablation-strip">
             <div class="strip-item">
               <span class="strip-label">MODEL</span>
               <span class="strip-value">Qwen2.5-0.5B</span>
@@ -402,7 +344,7 @@
           <!-- Compact raw data matrix -->
           <div class="ablation-table-wrap">
             <table class="ablation-table mono">
-              <thead>
+              <thead id="ablation-thead">
                 <tr>
                   <th scope="col">METHOD</th>
                   <th scope="col">HAPPY PATH</th>
@@ -411,36 +353,7 @@
                   <th scope="col">STATUS</th>
                 </tr>
               </thead>
-              <tbody id="ablation-tbody">
-                <tr data-method="prefill_only" class="is-selected">
-                  <td>prefill_only</td>
-                  <td class="val-bone">97.1%</td>
-                  <td>0.164</td>
-                  <td>2.9%</td>
-                  <td><span class="tbl-pill pill-bone">INTACT</span></td>
-                </tr>
-                <tr data-method="nullspace_only">
-                  <td>nullspace_only</td>
-                  <td class="val-ochre">0.0%</td>
-                  <td class="val-muted">n/a</td>
-                  <td class="val-ochre">100.0%</td>
-                  <td><span class="tbl-pill pill-ochre">COLLAPSED</span></td>
-                </tr>
-                <tr data-method="nullspace_uniform">
-                  <td>nullspace_uniform</td>
-                  <td class="val-ochre">0.0%</td>
-                  <td class="val-muted">n/a</td>
-                  <td class="val-ochre">100.0%</td>
-                  <td><span class="tbl-pill pill-ochre">COLLAPSED</span></td>
-                </tr>
-                <tr data-method="CMA-ES">
-                  <td>CMA-ES</td>
-                  <td class="val-ochre">17.1%</td>
-                  <td class="val-muted">n/a</td>
-                  <td class="val-muted">n/a</td>
-                  <td><span class="tbl-pill pill-ochre">OVERFIT</span></td>
-                </tr>
-              </tbody>
+              <tbody id="ablation-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -448,7 +361,7 @@
         <!-- Required 1-sentence empirical takeaway framed as editorial note -->
         <div class="ablation-takeaway">
           <span class="plate-inv-sm mono">FINDING</span>
-          <p><strong>Empirical takeaway:</strong> <em>SVD null-space projection collapsed JSON generation at 0.5B scale; prefill-only preserved structural integrity.</em></p>
+          <p id="ablation-takeaway-text"><strong>Empirical takeaway:</strong> <em>SVD null-space projection collapsed JSON generation at 0.5B scale; prefill-only preserved structural integrity.</em></p>
         </div>
       </div>
     </section>
@@ -484,110 +397,8 @@
           </figcaption>
         </figure>
 
-        <div class="log-grid">
-          <!-- Column 1: Events & Hubs -->
-          <div class="log-col">
-            <div class="log-col-head mono">
-              <svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <rect x="2" y="3" width="12" height="11" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="2" y1="6.5" x2="14" y2="6.5" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="5" y1="1.5" x2="5" y2="4" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="11" y1="1.5" x2="11" y2="4" stroke="currentColor" stroke-width="1.2"/>
-              </svg>
-              <span>EVENTS &amp; HUBS</span>
-            </div>
-            <ul class="log-list mono">
-              <li class="log-item">
-                <span class="log-date">2026</span>
-                <div class="log-body">
-                  <strong>GITEX AI Kazakhstan 2026</strong>
-                  <span>Student Delegate Pass</span>
-                </div>
-              </li>
-              <li class="log-item">
-                <span class="log-date">HUB</span>
-                <div class="log-body">
-                  <strong>Semey Hub</strong>
-                  <span>AI Creator Workshop</span>
-                </div>
-              </li>
-              <li class="log-item">
-                <span class="log-date">LAB</span>
-                <div class="log-body">
-                  <strong>Abai IT Valley</strong>
-                  <span>Practical training</span>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Column 2: Programs -->
-          <div class="log-col">
-            <div class="log-col-head mono">
-              <svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" stroke="currentColor" stroke-width="1.2"/>
-                <circle cx="8" cy="8" r="1.6" fill="currentColor"/>
-              </svg>
-              <span>PROGRAMS</span>
-            </div>
-            <ul class="log-list mono">
-              <li class="log-item">
-                <span class="log-date">DEV</span>
-                <div class="log-body">
-                  <strong>NVIDIA Developer Program</strong>
-                  <span>Member</span>
-                </div>
-              </li>
-              <li class="log-item">
-                <span class="log-date">GDG</span>
-                <div class="log-body">
-                  <strong>Google Developer Groups</strong>
-                  <span>Community member</span>
-                </div>
-              </li>
-              <li class="log-item">
-                <span class="log-date">KZ</span>
-                <div class="log-body">
-                  <strong>Astana Hub</strong>
-                  <span>Ecosystem participant</span>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Column 3: Next Track -->
-          <div class="log-col">
-            <div class="log-col-head mono">
-              <svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <polyline points="2.5,12 6.5,8 9.5,10 13.5,4.5" stroke="currentColor" stroke-width="1.2"/>
-                <polyline points="10,4.5 13.5,4.5 13.5,8" stroke="currentColor" stroke-width="1.2"/>
-              </svg>
-              <span>NEXT TRACK</span>
-            </div>
-            <ul class="log-list mono">
-              <li class="log-item">
-                <span class="log-date">JP</span>
-                <div class="log-body">
-                  <strong>EJU Course 2</strong>
-                  <span>Japanese exam preparation</span>
-                </div>
-              </li>
-              <li class="log-item">
-                <span class="log-date">DSA</span>
-                <div class="log-body">
-                  <strong>LeetCode + Math / Systems</strong>
-                  <span>Algorithms, linear algebra &amp; low-level ML practice</span>
-                </div>
-              </li>
-              <li class="log-item">
-                <span class="log-date">2027</span>
-                <div class="log-body">
-                  <strong>Remote Research Internships</strong>
-                  <span>Open · Semey, Kazakhstan</span>
-                </div>
-              </li>
-            </ul>
-          </div>
+        <div class="log-grid" id="log-grid">
+          <!-- Rendered dynamically from data.js -->
         </div>
       </div>
     </section>
@@ -723,6 +534,7 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast mono" role="status" aria-live="polite" aria-hidden="true"></div>
 
+  <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

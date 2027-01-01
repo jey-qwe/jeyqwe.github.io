@@ -2446,3 +2446,53 @@ body.no-graph #neural-canvas {
     grid-template-columns: 1fr;
   }
 }
+
+/* Experiment switcher strip (UGC Eval ↔ Loop Transformer) */
+.exp-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--rule-strong);
+  border-bottom: none;
+  background: var(--bg);
+}
+
+.exp-tab {
+  font-size: 0.61rem;
+  letter-spacing: 0.11em;
+  color: var(--ash);
+  padding: 9px 16px;
+  border-right: 1px solid var(--rule-strong);
+  transition: background 0.16s, color 0.16s;
+}
+
+.exp-tab:last-child {
+  border-right: none;
+}
+
+.exp-tab:hover {
+  color: var(--bone);
+}
+
+.exp-tab.is-active {
+  background: var(--bone);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .exp-switcher {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .exp-tab {
+    border-right: none;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+
+  .exp-tab:last-child {
+    border-bottom: none;
+  }
+}

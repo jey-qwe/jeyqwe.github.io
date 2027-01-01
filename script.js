@@ -10,182 +10,105 @@
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. CANONICAL PROJECT DATA (strictly grounded in provided facts)
+     1. LOAD SINGLE-SOURCE-OF-TRUTH DATA (from data.js)
      ------------------------------------------------------------------------ */
-  const PROJECTS = {
-    'looped-lm': {
-      id: 'looped-lm',
-      nodeId: 'NODE_01',
-      title: 'Loop Transformer (Early Exit)',
-      shortLabel: 'Loop Transformer',
-      mobileLabel: '01 LOOPED LM',
-      tag: 'RESEARCH / IN PROGRESS',
-      tagTone: 'bone',
-      hubColor: '#e8ecef',
-      archived: false,
-      summary: '1.6M-parameter looped Transformer (L=2, Tmax=4) with Ouro-style entropy-regularized early-exit gating; 20k steps on mod 23 in PyTorch / Google Colab.',
-      metrics: [
-        { label: 'VAL LOSS (MIN)', value: '1.5865 (1.568)', tone: 'bone' },
-        { label: 'ON_EQ CE', value: '0.6346 → 0.0009', tone: 'bone' },
-        { label: 'GATE_Q VS STATIC', value: '2.668 VS 2.0 LOOPS', tone: '' },
-        { label: 'STACK', value: 'PYTORCH · COLAB', tone: '' },
-      ],
-      sections: [
-        {
-          heading: 'SYSTEM & RESULTS',
-          type: 'paragraph',
-          body: 'Implemented a 1.6M-parameter looped Transformer (L=2, Tmax=4) with entropy-regularized early-exit gating inspired by Ouro (arXiv:2510.25741); trained 20k steps on modular arithmetic (mod 23) in Google Colab.',
-        },
-        {
-          heading: 'MEASURED OUTCOMES',
-          type: 'list',
-          items: [
-            '≥2 loops cut on_eq cross-entropy 0.6346 → 0.0009 (val_loss 1.5865; min 1.568); off_eq stayed near 2.12',
-            'gate_q (q=0.5) adapted to difficulty (mean exit 2.877 on_eq vs 2.519 off_eq) but spent 2.668 mean loops vs 2.0 for static_T=2 (val_loss 1.5869)',
-            'Decision: logged init/checkpointing bugs & open limitations (unresolved L=3, single seed, no KV-cache modeling)',
-          ],
-        },
-      ],
-      satellites: [
-        '1.6m-params', 'early-exit', 'gate-q-0.5', 'mod-23',
-        'ouro-2510', 'val-1.5865', 'static-t2', 'colab-20k',
-      ],
-      primaryLink: 'https://github.com/jey-qwe/loop-transformer',
-      primaryLabel: 'REPO / loop-transformer ↗',
-    },
-    'ugc-eval': {
-      id: 'ugc-eval',
-      nodeId: 'NODE_02',
-      title: 'UGC Eval Harness',
-      shortLabel: 'ugc-eval-harness',
-      mobileLabel: '02 UGC-EVAL',
-      tag: 'EMPIRICAL / NEGATIVE RESULT',
-      tagTone: 'ochre',
-      hubColor: '#e8ecef', // Strict monochrome ice-white active hub
-      archived: false,
-      summary: 'Reproducible 6-regime eval protocol on Qwen2.5-0.5B (Colab T4, fp16; calib_n=30, eval_n=70): prefill_only 97.1% vs 0.0% contrastive SVD.',
-      metrics: [
-        { label: 'HAPPY PATH', value: '85.7% → 97.1%', tone: 'bone' },
-        { label: 'MACRO-F1', value: '0.115 → 0.164', tone: 'bone' },
-        { label: 'MEAN LATENCY', value: '893 → 551 MS', tone: '' },
-        { label: 'SVD / CMA-ES', value: '0.0% / 17.1%', tone: 'ochre' },
-      ],
-      sections: [
-        {
-          heading: 'PROTOCOL',
-          type: 'paragraph',
-          body: 'Reproducible 6-regime evaluation protocol isolating baseline, assistant prefill, paired difference-in-means SVD null-space projection, and CMA-ES per-layer calibration under disjoint splits (calib_n=30, eval_n=70). Stack: PyTorch, Transformers, pycma, NumPy/SciPy.',
-        },
-        {
-          heading: 'MEASURED OUTCOMES (QWEN2.5-0.5B, FP16)',
-          type: 'list',
-          tone: 'ochre',
-          items: [
-            'prefill_only raised Happy Path 85.7% → 97.1% (+11.4 pp), cut broken JSON 14.3% → 2.9%, raised Macro-F1 0.115 → 0.164 (+42.6%), and cut latency 893 ms → 551 ms (−38.3%)',
-            'At 0.0% baseline FRR on 0.5B, contrastive SVD collapsed JSON to 0.0% (0.000 F1)',
-            'CMA-ES overfit from 100.0% calib JSON to 17.1% eval Happy Path (vs −57.1 pp B-FRR, 60.0% → 2.9%, in synthetic unit-test validation)',
-          ],
-        },
-      ],
-      satellites: [
-        'qwen2.5-0.5b', 'svd-nullspace', 'prefill-only', 'broken-json',
-        'macro-f1', 'cma-es-17.1', 'eval-n-70', 'calib-n-30',
-      ],
-      primaryLink: 'https://github.com/jey-qwe/ugc-eval-harness',
-      primaryLabel: 'REPO / ugc-eval-harness ↗',
-    },
-    'nocturne': {
-      id: 'nocturne',
-      nodeId: 'NODE_03',
-      title: 'Nocturne & trinity-engram-core',
-      shortLabel: 'Nocturne / trinity-engram-core',
-      mobileLabel: '03 NOCTURNE',
-      tag: 'ARCHIVED / POST-AUDIT',
-      tagTone: 'ochre',
-      hubColor: '#9aa4ad', // Muted silver for archived post-audit hub
-      archived: true,
-      summary: 'Post-mortem audit of 4-agent harness (archived) + Rust JSON-RPC 2.0 MCP server (O(1) lookup), async Python client, FAISS & FastMCP Router.',
-      metrics: [
-        { label: 'AUDIT STATUS', value: 'ARCHIVED', tone: 'ochre' },
-        { label: 'ENGRAM CORE', value: 'RUST O(1) MCP', tone: '' },
-        { label: 'RETRIEVAL', value: 'FAISS · QDRANT', tone: '' },
-        { label: 'ROUTING', value: 'FASTMCP · OLLAMA', tone: '' },
-      ],
-      sections: [
-        {
-          heading: 'POST-MORTEM AUDIT: NOCTURNE',
-          type: 'paragraph',
-          body: 'Audited an earlier 4-agent memory harness with typed memory cards and strict 80/20 context-window budgeting. Identified test-set leakage, reward hacking in self-labeling, and non-stationary baselines. Decision: archived to prioritize deterministic eval infrastructure first.',
-        },
-        {
-          heading: 'AUDITED AGENT ROSTER',
-          type: 'chips',
-          items: ['katib', 'muezzin', 'haq_ai', 'mahoraga'],
-        },
-        {
-          heading: 'RETAINED ENGINEERING SYSTEMS',
-          type: 'list',
-          tone: 'ochre',
-          items: [
-            'trinity-engram-core: episodic memory MCP server in Rust over JSON-RPC 2.0 with O(1) hash-map lookup + async Python client and FAISS vector retrieval',
-            'FastMCP Router: centralized Python FastMCP server with capability-based agent authorization and hybrid routing between local Ollama models and cloud APIs',
-          ],
-        },
-      ],
-      satellites: [
-        'katib', 'muezzin', 'haq-ai', 'mahoraga',
-        'rust-o1-mcp', 'json-rpc-2', 'faiss-vec', 'fastmcp',
-      ],
-      primaryLink: 'https://github.com/jey-qwe',
-      primaryLabel: 'GITHUB / jey-qwe ↗',
-    },
+  const DATA = window.PORTFOLIO_DATA || {
+    meta: { email: 'guylanken@gmail.com', githubHandle: 'jey-qwe', githubUrl: 'https://github.com/jey-qwe', cvPdfPath: null },
+    projects: [],
+    experiments: {},
+    log: [],
+    backdrops: [],
+  };
+  const META = DATA.meta;
+  const PROJECT_LIST = DATA.projects || [];
+  const PROJECTS = Object.fromEntries(PROJECT_LIST.map((p) => [p.id, p]));
+  const EXPERIMENTS = DATA.experiments || {};
+  const LOG_COLUMNS = DATA.log || [];
+
+  const LOG_ICONS = {
+    calendar:
+      '<svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="11" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="6.5" x2="14" y2="6.5" stroke="currentColor" stroke-width="1.2"/><line x1="5" y1="1.5" x2="5" y2="4" stroke="currentColor" stroke-width="1.2"/><line x1="11" y1="1.5" x2="11" y2="4" stroke="currentColor" stroke-width="1.2"/></svg>',
+    hex:
+      '<svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>',
+    trend:
+      '<svg class="log-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><polyline points="2.5,12 6.5,8 9.5,10 13.5,4.5" stroke="currentColor" stroke-width="1.2"/><polyline points="10,4.5 13.5,4.5 13.5,8" stroke="currentColor" stroke-width="1.2"/></svg>',
   };
 
-  /* ------------------------------------------------------------------------
-     2. ABLATION DATA (ugc-eval-harness on Qwen2.5-0.5B, eval_n=70, calib_n=30)
-     ------------------------------------------------------------------------ */
-  const ABLATION_DATA = [
-    {
-      method: 'prefill_only',
-      label: 'BASELINE · INTACT',
-      tone: 'bone',
-      happyPath: 97.1,
-      macroF1: 0.164,
-      brokenJson: 2.9,
-      status: 'INTACT',
-      detail: '97.1% Happy Path · 0.164 Macro F1 · 2.9% broken JSON — preserved structural JSON integrity at 0.5B scale.',
-    },
-    {
-      method: 'nullspace_only',
-      label: 'COLLAPSED',
-      tone: 'ochre',
-      happyPath: 0.0,
-      macroF1: null,
-      brokenJson: 100.0,
-      status: 'COLLAPSED',
-      detail: '0.0% Happy Path · 100.0% broken JSON · Macro F1 n/a (generation collapsed under SVD null-space projection).',
-    },
-    {
-      method: 'nullspace_uniform',
-      label: 'COLLAPSED',
-      tone: 'ochre',
-      happyPath: 0.0,
-      macroF1: null,
-      brokenJson: 100.0,
-      status: 'COLLAPSED',
-      detail: '0.0% Happy Path · 100.0% broken JSON · Macro F1 n/a (uniform projection similarly collapsed JSON formatting).',
-    },
-    {
-      method: 'CMA-ES',
-      label: 'OVERFIT',
-      tone: 'ochre',
-      happyPath: 17.1,
-      macroF1: null,
-      brokenJson: null,
-      status: 'OVERFIT',
-      detail: '17.1% eval Happy Path (overfit) · broken JSON & Macro F1 not logged separately for this run.',
-    },
-  ];
+  // Render hero legend pills, Selected Work cards, and 03 // LOG from data.js
+  function renderDynamicSections() {
+    const heroLegendEl = document.getElementById('hero-legend');
+    if (heroLegendEl) {
+      const mobileBtn = document.getElementById('mobile-cycle-art-btn');
+      const frag = document.createDocumentFragment();
+      PROJECT_LIST.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'legend-item';
+        btn.setAttribute('data-focus-node', p.id);
+        const sqClass = p.archived ? 'is-ochre' : idx % 2 === 1 ? 'is-ice' : 'is-bone';
+        btn.innerHTML = `<span class="legend-sq ${sqClass}"></span><span class="legend-label">${p.mobileLabel}</span>`;
+        frag.appendChild(btn);
+      });
+      if (mobileBtn) heroLegendEl.insertBefore(frag, mobileBtn);
+      else heroLegendEl.prepend(frag);
+    }
+
+    const workCountEl = document.getElementById('work-count');
+    if (workCountEl) {
+      workCountEl.textContent = `${PROJECT_LIST.length} ${PROJECT_LIST.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
+    }
+
+    const workGridEl = document.getElementById('work-grid');
+    if (workGridEl) {
+      workGridEl.innerHTML = PROJECT_LIST.map((p, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const tagClass = p.tagTone === 'ochre' ? 'tag-ochre' : 'tag-bone';
+        const metaTags = (p.cardMeta || []).map((m) => `<span>${m}</span>`).join('');
+        return `
+          <article class="work-card ${p.archived ? 'is-archived' : ''}" data-open-project="${p.id}" tabindex="0" role="button" aria-label="Open details for ${p.title}">
+            <span class="card-cross cc-tl" aria-hidden="true">+</span>
+            <span class="card-cross cc-br" aria-hidden="true">+</span>
+            <div class="card-top">
+              <span class="card-big-num">${num}</span>
+              <span class="tag ${tagClass} mono">${p.tag}</span>
+            </div>
+            <div class="card-node-line mono">${p.kickerLine || `${p.nodeId}`}</div>
+            <h3 class="card-title">${p.title}</h3>
+            <p class="card-summary">${p.cardSummary || p.summary}</p>
+            <div class="card-meta mono">${metaTags}</div>
+            <div class="card-footer mono">
+              <span class="card-action">OPEN DOSSIER <span class="arrow">↗</span></span>
+              <button type="button" class="card-focus-btn" data-focus-node="${p.id}" title="Locate in 3D graph">LOCATE</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    const logGridEl = document.getElementById('log-grid');
+    if (logGridEl) {
+      logGridEl.innerHTML = LOG_COLUMNS.map((col) => {
+        const iconSvg = LOG_ICONS[col.icon] || LOG_ICONS.hex;
+        const rows = (col.items || [])
+          .map(
+            (it) => `
+            <li class="log-item">
+              <span class="log-date">${it.code}</span>
+              <div class="log-body">
+                <strong>${it.title}</strong>
+                <span>${it.detail}</span>
+              </div>
+            </li>`
+          )
+          .join('');
+        return `
+          <div class="log-col">
+            <div class="log-col-head mono">${iconSvg}<span>${col.title}</span></div>
+            <ul class="log-list mono">${rows}</ul>
+          </div>`;
+      }).join('');
+    }
+  }
+  renderDynamicSections();
 
   /* ------------------------------------------------------------------------
      3. GLOBAL UI HELPERS
@@ -327,45 +250,21 @@
   const flipGraph = bindLayerToggle(toggleGraphBtn, 'no-graph', '3D MANIFOLD');
   const flipDither = bindLayerToggle(toggleDitherBtn, 'no-dither', 'DITHER / SCAN');
 
-  /* Live 4-Artwork Hero Backdrop Deck (persisted in localStorage) */
-  const HERO_BACKDROPS = [
-    {
-      id: 'jellyfish',
-      code: '01/04',
-      label: 'JELLYFISH',
-      url: "url('assets/bg-jellyfish.jpg')",
-      pos: '50% 34%',
-      filter: 'grayscale(100%) contrast(1.08) brightness(0.76)',
-      opacity: '0.56',
-    },
-    {
-      id: 'singularity',
-      code: '02/04',
-      label: 'SINGULARITY',
-      url: "url('assets/bg-singularity.jpg')",
-      pos: '50% 48%',
-      filter: 'grayscale(100%) contrast(1.12) brightness(0.78)',
-      opacity: '0.58',
-    },
-    {
-      id: 'conservatory',
-      code: '03/04',
-      label: 'CONSERVATORY',
-      url: "url('assets/bg-conservatory.jpg')",
-      pos: '50% 38%',
-      filter: 'grayscale(100%) contrast(1.08) brightness(0.74)',
-      opacity: '0.52',
-    },
-    {
-      id: 'blossom',
-      code: '04/04',
-      label: 'BLOSSOM',
-      url: "url('assets/bg-blossom.jpg')",
-      pos: '50% 45%',
-      filter: 'grayscale(100%) contrast(1.08) brightness(0.76)',
-      opacity: '0.52',
-    },
-  ];
+  /* Live ASCII Cortex Mode ([ASC] / Shift+A) */
+  const toggleAsciiBtn = document.getElementById('toggle-ascii-btn');
+  let asciiMode = false;
+  function flipAscii() {
+    asciiMode = !asciiMode;
+    if (toggleAsciiBtn) {
+      toggleAsciiBtn.classList.toggle('is-on', asciiMode);
+      toggleAsciiBtn.setAttribute('aria-pressed', String(asciiMode));
+    }
+    showToast(`ASCII CORTEX // ${asciiMode ? 'ON' : 'OFF'}`);
+  }
+  if (toggleAsciiBtn) toggleAsciiBtn.addEventListener('click', flipAscii);
+
+  /* Live Hero Backdrop Deck (loaded from data.js, persisted in localStorage) */
+  const HERO_BACKDROPS = DATA.backdrops;
 
   const cycleArtBtn = document.getElementById('cycle-art-btn');
   const mobileCycleArtBtn = document.getElementById('mobile-cycle-art-btn');
@@ -973,6 +872,104 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
+    // Optional live ASCII density render mode for the 3D cortex (toggle via ASC / Shift+A)
+    if (asciiMode) {
+      const ASCII_RAMP = ' .:-=+*#%@';
+      const cellW = isMobileViewport ? 9 : 11;
+      const cellH = isMobileViewport ? 13 : 15;
+      const cols = Math.max(10, Math.floor(width / cellW));
+      const rows = Math.max(10, Math.floor(height / cellH));
+      const buf = new Float32Array(cols * rows);
+
+      function splat(px, py, energy) {
+        const c = Math.floor(px / cellW);
+        const r = Math.floor(py / cellH);
+        if (c >= 0 && c < cols && r >= 0 && r < rows) {
+          const i = r * cols + c;
+          if (energy > buf[i]) buf[i] = energy;
+        }
+      }
+
+      // Sample edges sparsely into ASCII grid
+      for (let i = 0; i < edges.length; i++) {
+        const e = edges[i];
+        const pa = projected[e.a];
+        const pb = projected[e.b];
+        const isConn =
+          activeHubId &&
+          (e.hubId === activeHubId || nodes[e.a].id === activeHubId || nodes[e.b].id === activeHubId);
+        const ePow = activeHubId ? (isConn ? 0.62 : 0.14) : e.kind === 'callosum' ? 0.42 : e.kind === 'hub' ? 0.48 : 0.28;
+        const dist = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+        const steps = Math.min(28, Math.max(2, Math.floor(dist / 10)));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          splat(pa.x + (pb.x - pa.x) * t, pa.y + (pb.y - pa.y) * t, ePow);
+        }
+      }
+
+      // Sample traveling pulses
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const pulse = pulses[i];
+        pulse.t += dt * pulse.speed;
+        if (pulse.t >= 1) { pulses.splice(i, 1); continue; }
+        const pa = pulse.reverse ? projected[pulse.edge.b] : projected[pulse.edge.a];
+        const pb = pulse.reverse ? projected[pulse.edge.a] : projected[pulse.edge.b];
+        splat(pa.x + (pb.x - pa.x) * pulse.t, pa.y + (pb.y - pa.y) * pulse.t, 0.98);
+      }
+
+      // Sample cortical nodes
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const p = projected[i];
+        const inAct = !activeHubId || n.id === activeHubId || n.clusterId === activeHubId;
+        splat(p.x, p.y, n.isHub ? (inAct ? 1.0 : 0.45) : (inAct ? 0.65 + p.normDepth * 0.28 : 0.2));
+      }
+
+      ctx.font = `500 ${isMobileViewport ? 11 : 12.5}px "IBM Plex Mono", monospace`;
+      ctx.textBaseline = 'top';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const v = buf[r * cols + c];
+          if (v < 0.08) continue;
+          const ch = ASCII_RAMP[Math.min(ASCII_RAMP.length - 1, Math.floor(v * ASCII_RAMP.length))];
+          ctx.fillStyle = v > 0.72 ? `rgba(232,236,239,${Math.min(1, v)})` : `rgba(154,164,173,${0.25 + v * 0.65})`;
+          ctx.fillText(ch, c * cellW, r * cellH);
+        }
+      }
+
+      // Crisp inverted ASCII hub callouts
+      for (let h = 0; h < hubCount; h++) {
+        const hn = nodes[h];
+        const hp = projected[h];
+        const isAct = activeHubId === hn.id;
+        const tag = `[${String(h + 1).padStart(2, '0')}] ${isMobileViewport ? hn.id.toUpperCase() : hn.label.toUpperCase()}`;
+        ctx.font = `600 ${isMobileViewport ? 9.5 : 10.5}px "IBM Plex Mono", monospace`;
+        const tw = ctx.measureText(tag).width + 10;
+        const bx = Math.max(8, Math.min(width - tw - 8, hp.x - tw * 0.5));
+        const by = hp.y - 24;
+        ctx.fillStyle = isAct ? '#e8ecef' : 'rgba(7,8,9,0.88)';
+        ctx.fillRect(bx, by, tw, 16);
+        ctx.strokeStyle = isAct ? '#e8ecef' : 'rgba(232,236,239,0.45)';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(bx, by, tw, 16);
+        ctx.fillStyle = isAct ? '#070809' : '#e8ecef';
+        ctx.fillText(tag, bx + 5, by + 3);
+      }
+
+      hudUpdateAccumulator += dt;
+      if (hudUpdateAccumulator >= 0.16) {
+        hudUpdateAccumulator = 0;
+        if (hudCoords) {
+          const rx = (cam.rotX >= 0 ? '+' : '') + cam.rotX.toFixed(2);
+          const ry = (cam.rotY >= 0 ? '+' : '') + (cam.rotY % (Math.PI * 2)).toFixed(2);
+          hudCoords.textContent = `RX ${rx} · RY ${ry} · ASC`;
+        }
+        if (hudFps) hudFps.textContent = `${currentFps}FPS`;
+      }
+      requestAnimationFrame(renderFrame);
+      return;
+    }
+
     // 0) Ambient drifting crystalline wireframe shards (Ref #3 glacial glass feel)
     for (let i = 0; i < shards.length; i++) {
       const sh = shards[i];
@@ -1520,143 +1517,278 @@
   });
 
   /* ------------------------------------------------------------------------
-     6. INTERACTIVE ABLATION EXPLORER
+     6. INTERACTIVE EXPERIMENT & ABLATION EXPLORER (UGC-Eval ↔ Loop LM)
      ------------------------------------------------------------------------ */
   const ablationChart = document.getElementById('ablation-chart');
-  const ablationModeLabel = document.getElementById('ablation-mode-label');
+  const ablationSubtitle = document.getElementById('ablation-subtitle');
+  const ablationStrip = document.getElementById('ablation-strip');
+  const ablationThead = document.getElementById('ablation-thead');
+  const ablationTbody = document.getElementById('ablation-tbody');
+  const ablationToggleWrap = document.getElementById('ablation-metric-toggle');
+  const ablationTakeawayText = document.getElementById('ablation-takeaway-text');
   const detailBadge = document.getElementById('detail-badge');
   const detailText = document.getElementById('detail-text');
-  const ablationTbody = document.getElementById('ablation-tbody');
-  const toggleButtons = document.querySelectorAll('.toggle-btn[data-metric-mode]');
+  const expTabs = document.querySelectorAll('.exp-tab[data-exp-id]');
 
+  let activeExpId = 'ugc-eval';
   let metricMode = 'happy';
   let selectedMethod = 'prefill_only';
 
+  function getActiveRows() {
+    const exp = EXPERIMENTS[activeExpId];
+    if (!exp) return [];
+    if (activeExpId === 'ugc-eval') return exp.rows;
+    return metricMode === 'loss' ? exp.lossRows : exp.depthRows;
+  }
+
   function updateAblationDetail(methodName) {
     selectedMethod = methodName;
-    const row = ABLATION_DATA.find((d) => d.method === methodName);
+    const rows = getActiveRows();
+    const row = rows.find((d) => d.method === methodName) || rows[0];
     if (!row) return;
 
     if (detailBadge) {
       detailBadge.textContent = row.method;
       detailBadge.className = `detail-badge ${row.tone === 'ochre' ? 'is-ochre' : ''}`;
     }
-    if (detailText) {
-      detailText.textContent = row.detail;
-    }
+    if (detailText) detailText.textContent = row.detail;
 
     document.querySelectorAll('.chart-row').forEach((el) => {
-      el.classList.toggle('is-active', el.getAttribute('data-method') === methodName);
+      el.classList.toggle('is-active', el.getAttribute('data-method') === row.method);
     });
     if (ablationTbody) {
       ablationTbody.querySelectorAll('tr').forEach((tr) => {
-        tr.classList.toggle('is-selected', tr.getAttribute('data-method') === methodName);
+        tr.classList.toggle('is-selected', tr.getAttribute('data-method') === row.method);
       });
     }
   }
 
-  function renderAblationChart() {
-    if (!ablationChart) return;
-    const isHappy = metricMode === 'happy';
-    if (ablationModeLabel) {
-      decodeText(ablationModeLabel, isHappy ? 'HAPPY PATH %' : 'BROKEN JSON % / MACRO F1', 220);
+  function renderMetricToggleAndChrome() {
+    const exp = EXPERIMENTS[activeExpId];
+    if (!exp) return;
+
+    if (ablationSubtitle) ablationSubtitle.textContent = exp.subtitle;
+    if (ablationTakeawayText) {
+      ablationTakeawayText.innerHTML = `<strong>Empirical takeaway:</strong> <em>${exp.takeaway}</em>`;
     }
 
-    const scaleHeader = isHappy
-      ? '<span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>'
-      : '<span>0% BROKEN</span><span>25%</span><span>50%</span><span>75%</span><span>100% BROKEN</span>';
+    if (ablationToggleWrap) {
+      ablationToggleWrap.innerHTML = Object.entries(exp.modes)
+        .map(
+          ([key, cfg]) =>
+            `<button type="button" role="tab" aria-selected="${key === metricMode}" class="toggle-btn mono ${key === metricMode ? 'is-active' : ''}" data-metric-mode="${key}">${cfg.label}</button>`
+        )
+        .join('');
+      ablationToggleWrap.querySelectorAll('.toggle-btn[data-metric-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => setMetricMode(btn.getAttribute('data-metric-mode')));
+      });
+    }
 
-    const rowsHtml = ABLATION_DATA.map((d) => {
-      if (isHappy) {
-        const val = d.happyPath;
-        const fillClass = d.tone === 'bone' ? 'is-bone' : val === 0 ? 'is-zero' : 'is-ochre';
-        const valClass = d.tone === 'bone' ? 'is-bone' : 'is-ochre';
-        const subNote =
-          d.method === 'CMA-ES'
-            ? 'EVAL (OVERFIT)'
-            : d.macroF1 !== null
-              ? `MACRO F1: ${d.macroF1.toFixed(3)}`
-              : 'COLLAPSED';
+    if (ablationStrip) {
+      const modeCfg = exp.modes[metricMode];
+      ablationStrip.innerHTML =
+        exp.meta
+          .map(
+            (m) => `<div class="strip-item"><span class="strip-label">${m.label}</span><span class="strip-value">${m.value}</span></div>`
+          )
+          .join('') +
+        `<div class="strip-item"><span class="strip-label">ACTIVE VIEW</span><span class="strip-value strip-ice" id="ablation-mode-label">${modeCfg ? modeCfg.activeLabel : ''}</span></div>`;
+    }
 
-        return `
-          <div class="chart-row ${selectedMethod === d.method ? 'is-active' : ''}" data-method="${d.method}" tabindex="0">
+    expTabs.forEach((tab) => {
+      const isAct = tab.getAttribute('data-exp-id') === activeExpId;
+      tab.classList.toggle('is-active', isAct);
+      tab.setAttribute('aria-selected', String(isAct));
+    });
+  }
+
+  function renderTable() {
+    if (!ablationThead || !ablationTbody) return;
+    if (activeExpId === 'ugc-eval') {
+      ablationThead.innerHTML =
+        '<tr><th scope="col">METHOD</th><th scope="col">HAPPY PATH</th><th scope="col">MACRO F1</th><th scope="col">BROKEN JSON</th><th scope="col">STATUS</th></tr>';
+      ablationTbody.innerHTML = EXPERIMENTS['ugc-eval'].rows
+        .map((r) => {
+          const pillCls = r.tone === 'bone' ? 'pill-bone' : 'pill-ochre';
+          const hpCls = r.tone === 'bone' ? 'val-bone' : 'val-ochre';
+          const f1Text = r.macroF1 !== null ? r.macroF1.toFixed(3) : 'n/a';
+          const bjText = r.brokenJson !== null ? `${r.brokenJson.toFixed(1)}%` : 'n/a';
+          return `<tr data-method="${r.method}"><td>${r.method}</td><td class="${hpCls}">${r.happyPath.toFixed(1)}%</td><td class="${r.macroF1 === null ? 'val-muted' : ''}">${f1Text}</td><td class="${r.brokenJson === null ? 'val-muted' : r.brokenJson > 50 ? 'val-ochre' : ''}">${bjText}</td><td><span class="tbl-pill ${pillCls}">${r.status}</span></td></tr>`;
+        })
+        .join('');
+    } else {
+      const rows = getActiveRows();
+      const colLabel = metricMode === 'loss' ? 'CROSS-ENTROPY / VAL' : 'MEAN EXIT LOOPS';
+      ablationThead.innerHTML = `<tr><th scope="col">SERIES</th><th scope="col">${colLabel}</th><th scope="col">CONTEXT</th><th scope="col">STATUS</th></tr>`;
+      ablationTbody.innerHTML = rows
+        .map((r) => {
+          const pillCls = r.tone === 'bone' ? 'pill-bone' : 'pill-ochre';
+          const vCls = r.tone === 'bone' ? 'val-bone' : 'val-ochre';
+          return `<tr data-method="${r.method}"><td>${r.method}</td><td class="${vCls}">${r.display}</td><td>${r.sub}</td><td><span class="tbl-pill ${pillCls}">${r.status}</span></td></tr>`;
+        })
+        .join('');
+    }
+
+    ablationTbody.querySelectorAll('tr').forEach((tr) => {
+      const m = tr.getAttribute('data-method');
+      tr.addEventListener('click', () => updateAblationDetail(m));
+      tr.addEventListener('mouseenter', () => updateAblationDetail(m));
+    });
+  }
+
+  function renderAblationChart() {
+    if (!ablationChart) return;
+    renderMetricToggleAndChrome();
+
+    const modeLabelEl = document.getElementById('ablation-mode-label');
+    const exp = EXPERIMENTS[activeExpId];
+    if (modeLabelEl && exp && exp.modes[metricMode]) {
+      decodeText(modeLabelEl, exp.modes[metricMode].activeLabel, 200);
+    }
+
+    let scaleHeader = '';
+    let rightHeader = '';
+    let rowsHtml = '';
+    let extraStrip = '';
+
+    if (activeExpId === 'ugc-eval') {
+      const isHappy = metricMode === 'happy';
+      scaleHeader = isHappy
+        ? '<span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>'
+        : '<span>0% BROKEN</span><span>25%</span><span>50%</span><span>75%</span><span>100% BROKEN</span>';
+      rightHeader = isHappy ? 'HAPPY PATH' : 'BROKEN JSON';
+
+      rowsHtml = exp.rows
+        .map((d) => {
+          if (isHappy) {
+            const val = d.happyPath;
+            const fillClass = d.tone === 'bone' ? 'is-bone' : val === 0 ? 'is-zero' : 'is-ochre';
+            const valClass = d.tone === 'bone' ? 'is-bone' : 'is-ochre';
+            const subNote =
+              d.method === 'CMA-ES'
+                ? 'EVAL (OVERFIT)'
+                : d.macroF1 !== null
+                  ? `MACRO F1: ${d.macroF1.toFixed(3)}`
+                  : 'COLLAPSED';
+            return `
+              <div class="chart-row ${selectedMethod === d.method ? 'is-active' : ''}" data-method="${d.method}" tabindex="0">
+                <div class="chart-method">
+                  <span class="chart-method-name mono">${d.method}</span>
+                  <span class="chart-method-sub mono ${d.tone === 'bone' ? 'is-bone' : 'is-ochre'}">${d.label}</span>
+                </div>
+                <div class="chart-track">
+                  <div class="chart-fill ${fillClass}" data-target-width="${val}%"></div>
+                  ${val === 0 ? '<span class="chart-track-note mono">0.0% — JSON generation collapsed</span>' : ''}
+                </div>
+                <div class="chart-value-col mono">
+                  <div class="chart-value-primary ${valClass}">${val.toFixed(1)}%</div>
+                  <div class="chart-value-secondary">${subNote}</div>
+                </div>
+              </div>`;
+          }
+          const broken = d.brokenJson;
+          const hasBroken = broken !== null;
+          const fillClass = d.tone === 'bone' ? 'is-bone' : 'is-ochre';
+          const primaryLabel = hasBroken ? `${broken.toFixed(1)}%` : '17.1%';
+          const primaryTone = hasBroken ? (broken > 50 ? 'is-ochre' : 'is-bone') : 'is-ochre';
+          const secondaryLabel = hasBroken
+            ? d.macroF1 !== null
+              ? `F1: ${d.macroF1.toFixed(3)}`
+              : 'F1: n/a (collapsed)'
+            : 'eval happy · overfit';
+          return `
+            <div class="chart-row ${selectedMethod === d.method ? 'is-active' : ''}" data-method="${d.method}" tabindex="0">
+              <div class="chart-method">
+                <span class="chart-method-name mono">${d.method}</span>
+                <span class="chart-method-sub mono ${d.tone === 'bone' ? 'is-bone' : 'is-ochre'}">${d.label}</span>
+              </div>
+              <div class="chart-track ${hasBroken ? '' : 'is-unreported'}">
+                ${
+                  hasBroken
+                    ? `<div class="chart-fill ${fillClass}" data-target-width="${broken}%"></div>`
+                    : `<span class="chart-track-note mono">broken JSON % not logged — eval happy path 17.1% (overfit)</span>`
+                }
+              </div>
+              <div class="chart-value-col mono">
+                <div class="chart-value-primary ${primaryTone}">${primaryLabel}</div>
+                <div class="chart-value-secondary">${secondaryLabel}</div>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      if (!isHappy) {
+        extraStrip = `
+          <div class="f1-mini-wrap">
             <div class="chart-method">
-              <span class="chart-method-name mono">${d.method}</span>
-              <span class="chart-method-sub mono ${d.tone === 'bone' ? 'is-bone' : 'is-ochre'}">${d.label}</span>
+              <span class="chart-method-name mono">Macro F1 (logged)</span>
+              <span class="chart-method-sub mono is-bone">prefill_only</span>
             </div>
-            <div class="chart-track">
-              <div class="chart-fill ${fillClass}" data-target-width="${val}%"></div>
-              ${val === 0 ? '<span class="chart-track-note mono">0.0% — JSON generation collapsed</span>' : ''}
+            <div class="f1-pill-row">
+              <div class="f1-meter" aria-hidden="true"><div class="f1-meter-fill"></div></div>
+              <span class="f1-note-text mono">0.164 (only non-collapsed baseline with logged F1)</span>
             </div>
             <div class="chart-value-col mono">
-              <div class="chart-value-primary ${valClass}">${val.toFixed(1)}%</div>
-              <div class="chart-value-secondary">${subNote}</div>
+              <div class="chart-value-primary is-bone">0.164</div>
+              <div class="chart-value-secondary">max = 1.000</div>
             </div>
-          </div>
-        `;
-      } else {
-        const broken = d.brokenJson;
-        const hasBroken = broken !== null;
-        const fillClass = d.tone === 'bone' ? 'is-bone' : 'is-ochre';
-        const primaryLabel = hasBroken ? `${broken.toFixed(1)}%` : '17.1%';
-        const primaryTone = hasBroken ? (broken > 50 ? 'is-ochre' : 'is-bone') : 'is-ochre';
-        const secondaryLabel = hasBroken
-          ? d.macroF1 !== null
-            ? `F1: ${d.macroF1.toFixed(3)}`
-            : 'F1: n/a (collapsed)'
-          : 'eval happy · overfit';
-
-        return `
-          <div class="chart-row ${selectedMethod === d.method ? 'is-active' : ''}" data-method="${d.method}" tabindex="0">
-            <div class="chart-method">
-              <span class="chart-method-name mono">${d.method}</span>
-              <span class="chart-method-sub mono ${d.tone === 'bone' ? 'is-bone' : 'is-ochre'}">${d.label}</span>
-            </div>
-            <div class="chart-track ${hasBroken ? '' : 'is-unreported'}">
-              ${
-                hasBroken
-                  ? `<div class="chart-fill ${fillClass}" data-target-width="${broken}%"></div>`
-                  : `<span class="chart-track-note mono">broken JSON % not logged — eval happy path 17.1% (overfit)</span>`
-              }
-            </div>
-            <div class="chart-value-col mono">
-              <div class="chart-value-primary ${primaryTone}">${primaryLabel}</div>
-              <div class="chart-value-secondary">${secondaryLabel}</div>
-            </div>
-          </div>
-        `;
+          </div>`;
       }
-    }).join('');
+    } else {
+      const isLoss = metricMode === 'loss';
+      const maxVal = isLoss ? 2.4 : 4.0;
+      const rows = getActiveRows();
+      scaleHeader = isLoss
+        ? '<span>0.0</span><span>0.6</span><span>1.2</span><span>1.8</span><span>2.4 CE</span>'
+        : '<span>0.0</span><span>1.0</span><span>2.0</span><span>3.0</span><span>4.0 (Tmax)</span>';
+      rightHeader = isLoss ? 'LOSS / CE' : 'MEAN LOOPS';
 
-    const macroF1Strip = isHappy
-      ? ''
-      : `
+      rowsHtml = rows
+        .map((d) => {
+          const pct = Math.min(100, Math.max(0.8, (d.value / maxVal) * 100));
+          const fillClass = d.tone === 'bone' ? 'is-bone' : 'is-ochre';
+          const valClass = d.tone === 'bone' ? 'is-bone' : 'is-ochre';
+          return `
+            <div class="chart-row ${selectedMethod === d.method ? 'is-active' : ''}" data-method="${d.method}" tabindex="0">
+              <div class="chart-method">
+                <span class="chart-method-name mono">${d.method}</span>
+                <span class="chart-method-sub mono ${d.tone === 'bone' ? 'is-bone' : 'is-ochre'}">${d.label}</span>
+              </div>
+              <div class="chart-track">
+                <div class="chart-fill ${fillClass}" data-target-width="${pct.toFixed(1)}%"></div>
+              </div>
+              <div class="chart-value-col mono">
+                <div class="chart-value-primary ${valClass}">${d.display}</div>
+                <div class="chart-value-secondary">${d.sub}</div>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      extraStrip = `
         <div class="f1-mini-wrap">
           <div class="chart-method">
-            <span class="chart-method-name mono">Macro F1 (logged)</span>
-            <span class="chart-method-sub mono is-bone">prefill_only</span>
+            <span class="chart-method-name mono">Open Limitations</span>
+            <span class="chart-method-sub mono is-ochre">LOGGED</span>
           </div>
           <div class="f1-pill-row">
-            <div class="f1-meter" aria-hidden="true">
-              <div class="f1-meter-fill"></div>
-            </div>
-            <span class="f1-note-text mono">0.164 (only non-collapsed baseline with logged F1)</span>
+            <span class="f1-note-text mono">Unresolved L=3, single seed, no KV-cache modeling; init/checkpointing bugs documented.</span>
           </div>
           <div class="chart-value-col mono">
-            <div class="chart-value-primary is-bone">0.164</div>
-            <div class="chart-value-secondary">max = 1.000</div>
+            <div class="chart-value-primary is-ochre">L=2</div>
+            <div class="chart-value-secondary">mod 23 · 20k</div>
           </div>
-        </div>
-      `;
+        </div>`;
+    }
 
     ablationChart.innerHTML = `
       <div class="chart-axis-row mono">
-        <span>METHOD</span>
+        <span>${activeExpId === 'ugc-eval' ? 'METHOD' : 'SERIES'}</span>
         <div class="chart-scale-ticks">${scaleHeader}</div>
-        <span style="text-align:right">${isHappy ? 'HAPPY PATH' : 'BROKEN JSON'}</span>
+        <span style="text-align:right">${rightHeader}</span>
       </div>
       <div class="chart-rows">${rowsHtml}</div>
-      ${macroF1Strip}
+      ${extraStrip}
     `;
 
     requestAnimationFrame(() => {
@@ -1672,30 +1804,27 @@
       rowEl.addEventListener('focus', () => updateAblationDetail(m));
     });
 
-    updateAblationDetail(selectedMethod);
+    renderTable();
+    const valid = getActiveRows();
+    updateAblationDetail(valid.some((r) => r.method === selectedMethod) ? selectedMethod : valid[0].method);
   }
 
   function setMetricMode(mode) {
     metricMode = mode;
-    toggleButtons.forEach((btn) => {
-      const active = btn.getAttribute('data-metric-mode') === mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
-    });
     renderAblationChart();
   }
 
-  toggleButtons.forEach((btn) => {
-    btn.addEventListener('click', () => setMetricMode(btn.getAttribute('data-metric-mode')));
-  });
-
-  if (ablationTbody) {
-    ablationTbody.querySelectorAll('tr').forEach((tr) => {
-      const m = tr.getAttribute('data-method');
-      tr.addEventListener('click', () => updateAblationDetail(m));
-      tr.addEventListener('mouseenter', () => updateAblationDetail(m));
-    });
+  function setExperiment(expId) {
+    if (!EXPERIMENTS[expId]) return;
+    activeExpId = expId;
+    metricMode = Object.keys(EXPERIMENTS[expId].modes)[0];
+    selectedMethod = getActiveRows()[0].method;
+    renderAblationChart();
   }
+
+  expTabs.forEach((tab) => {
+    tab.addEventListener('click', () => setExperiment(tab.getAttribute('data-exp-id')));
+  });
 
   renderAblationChart();
 
@@ -1727,8 +1856,15 @@
     cvBackdrop.setAttribute('aria-hidden', 'true');
   }
 
-  if (openCvBtn) openCvBtn.addEventListener('click', openCvModal);
-  if (footerCvBtn) footerCvBtn.addEventListener('click', openCvModal);
+  function handleCvOpen() {
+    if (META.cvPdfPath) {
+      window.open(META.cvPdfPath, '_blank', 'noopener,noreferrer');
+    } else {
+      openCvModal();
+    }
+  }
+  if (openCvBtn) openCvBtn.addEventListener('click', handleCvOpen);
+  if (footerCvBtn) footerCvBtn.addEventListener('click', handleCvOpen);
   if (closeCvBtn) closeCvBtn.addEventListener('click', closeCvModal);
   if (cvBackdrop) cvBackdrop.addEventListener('click', closeCvModal);
   if (printCvBtn) printCvBtn.addEventListener('click', () => window.print());
@@ -1748,35 +1884,43 @@
     { group: 'NAVIGATE', title: 'Selected Work Dossier', meta: '#work', tone: '', run: () => smoothScrollTo('#work') },
     { group: 'NAVIGATE', title: 'Ablation Explorer', meta: '#ablations', tone: '', run: () => smoothScrollTo('#ablations') },
     { group: 'NAVIGATE', title: '03 // Log (Events, Programs, Track)', meta: '#log', tone: '', run: () => smoothScrollTo('#log') },
-    { group: 'INSPECT NODES', title: 'Open: Loop Transformer (Early Exit)', meta: 'NODE_01', tone: 'bone', run: () => openProjectDrawer('looped-lm') },
-    { group: 'INSPECT NODES', title: 'Open: UGC Eval Harness', meta: 'NODE_02', tone: 'ochre', run: () => openProjectDrawer('ugc-eval') },
-    { group: 'INSPECT NODES', title: 'Open: Nocturne & trinity-engram-core', meta: 'ARCHIVED', tone: 'ochre', run: () => openProjectDrawer('nocturne') },
+    ...PROJECT_LIST.map((p) => ({
+      group: 'INSPECT NODES',
+      title: `Open: ${p.title}`,
+      meta: p.archived ? 'ARCHIVED' : p.nodeId,
+      tone: p.tagTone === 'ochre' ? 'ochre' : 'bone',
+      run: () => openProjectDrawer(p.id),
+    })),
     {
-      group: 'ABLATIONS',
-      title: 'Switch Chart: Happy Path %',
-      meta: 'VIEW',
-      tone: 'bone',
-      run: () => { setMetricMode('happy'); smoothScrollTo('#ablations'); },
-    },
-    {
-      group: 'ABLATIONS',
-      title: 'Switch Chart: Failure Mode / Macro F1',
-      meta: 'VIEW',
+      group: 'EXPERIMENTS',
+      title: 'EXP_01: UGC Eval Harness (0.5B)',
+      meta: 'ABLATIONS',
       tone: 'ochre',
-      run: () => { setMetricMode('failure'); smoothScrollTo('#ablations'); },
+      run: () => { setExperiment('ugc-eval'); smoothScrollTo('#ablations'); },
     },
-    { group: 'ACTIONS', title: 'Copy Email (guylanken@gmail.com)', meta: 'COPY', tone: '', run: () => copyText('guylanken@gmail.com', 'guylanken@gmail.com') },
-    { group: 'ACTIONS', title: 'Copy GitHub Handle (jey-qwe)', meta: 'COPY', tone: 'bone', run: () => copyText('jey-qwe', 'jey-qwe') },
-    { group: 'ACTIONS', title: 'Copy GitHub Profile URL', meta: 'COPY', tone: '', run: () => copyText('https://github.com/jey-qwe', 'github.com/jey-qwe') },
-    { group: 'ACTIONS', title: 'Open GitHub (jey-qwe)', meta: 'EXTERNAL', tone: '', run: () => window.open('https://github.com/jey-qwe', '_blank', 'noopener,noreferrer') },
-    { group: 'ACTIONS', title: 'Open CV.PDF Preview', meta: 'PRINT', tone: '', run: () => openCvModal() },
+    {
+      group: 'EXPERIMENTS',
+      title: 'EXP_02: Loop Transformer (1.6M)',
+      meta: 'EARLY EXIT',
+      tone: 'bone',
+      run: () => { setExperiment('loop-lm'); smoothScrollTo('#ablations'); },
+    },
+    { group: 'ACTIONS', title: `Copy Email (${META.email})`, meta: 'COPY', tone: '', run: () => copyText(META.email, META.email) },
+    { group: 'ACTIONS', title: `Copy GitHub Handle (${META.githubHandle})`, meta: 'COPY', tone: 'bone', run: () => copyText(META.githubHandle, META.githubHandle) },
+    { group: 'ACTIONS', title: 'Copy GitHub Profile URL', meta: 'COPY', tone: '', run: () => copyText(META.githubUrl, `github.com/${META.githubHandle}`) },
+    { group: 'ACTIONS', title: `Open GitHub (${META.githubHandle})`, meta: 'EXTERNAL', tone: '', run: () => window.open(META.githubUrl, '_blank', 'noopener,noreferrer') },
+    { group: 'ACTIONS', title: 'Open CV.PDF', meta: META.cvPdfPath ? 'PDF' : 'PRINT', tone: '', run: () => handleCvOpen() },
     { group: 'GRAPH', title: 'Reset 3D Graph Orbit', meta: 'CAMERA', tone: '', run: () => { smoothScrollTo('#hero'); resetGraphView(); } },
+    { group: 'LAYERS', title: 'Toggle ASCII Cortex Mode [ASC]', meta: 'SHIFT+A', tone: 'bone', run: () => flipAscii() },
     { group: 'LAYERS', title: 'Toggle Hero Anime Backdrop [ART]', meta: 'LAYER', tone: 'bone', run: () => { if (flipArt) flipArt(); } },
-    { group: 'LAYERS', title: 'Cycle Hero Backdrop (01→04)', meta: 'SHIFT+B', tone: 'bone', run: () => cycleHeroBackdrop() },
-    { group: 'LAYERS', title: 'Backdrop 01: Jellyfish', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(0, true); smoothScrollTo('#hero'); } },
-    { group: 'LAYERS', title: 'Backdrop 02: Singularity', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(1, true); smoothScrollTo('#hero'); } },
-    { group: 'LAYERS', title: 'Backdrop 03: Conservatory', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(2, true); smoothScrollTo('#hero'); } },
-    { group: 'LAYERS', title: 'Backdrop 04: Blossom', meta: 'ART', tone: '', run: () => { applyHeroBackdrop(3, true); smoothScrollTo('#hero'); } },
+    { group: 'LAYERS', title: `Cycle Hero Backdrop (01→${String(HERO_BACKDROPS.length).padStart(2, '0')})`, meta: 'SHIFT+B', tone: 'bone', run: () => cycleHeroBackdrop() },
+    ...HERO_BACKDROPS.map((bg, i) => ({
+      group: 'LAYERS',
+      title: `Backdrop ${bg.code}: ${bg.label}`,
+      meta: 'ART',
+      tone: '',
+      run: () => { applyHeroBackdrop(i, true); smoothScrollTo('#hero'); },
+    })),
     { group: 'LAYERS', title: 'Toggle 3D Neural Manifold [MAP]', meta: 'LAYER', tone: '', run: () => { if (flipGraph) flipGraph(); } },
     { group: 'LAYERS', title: 'Toggle Dither & Scan Sweep [DTH]', meta: 'LAYER', tone: '', run: () => { if (flipDither) flipDither(); } },
     {
@@ -1911,6 +2055,12 @@
   if (paletteBackdrop) paletteBackdrop.addEventListener('click', closePalette);
 
   document.addEventListener('keydown', (e) => {
+    if (e.shiftKey && e.key.toLowerCase() === 'a' && document.activeElement !== paletteInput) {
+      e.preventDefault();
+      flipAscii();
+      return;
+    }
+
     if (e.shiftKey && e.key.toLowerCase() === 'b' && document.activeElement !== paletteInput) {
       e.preventDefault();
       cycleHeroBackdrop();

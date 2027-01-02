@@ -263,6 +263,19 @@
   }
   if (toggleAsciiBtn) toggleAsciiBtn.addEventListener('click', flipAscii);
 
+  /* Live 3D Topology Switcher: WELL (Event Horizon) ↔ KNOT (Trefoil Loop) */
+  const GRAPH_SHAPES = ['well', 'knot'];
+  let graphShape = 'well';
+  try {
+    const savedShape = localStorage.getItem('jeyqwe_graph_shape');
+    if (GRAPH_SHAPES.includes(savedShape)) graphShape = savedShape;
+  } catch { /* ignore storage restrictions */ }
+  const cycleShapeBtn = document.getElementById('cycle-shape-btn');
+  function updateShapeLabel() {
+    if (cycleShapeBtn) cycleShapeBtn.textContent = graphShape.toUpperCase();
+  }
+  updateShapeLabel();
+
   /* Live Hero Backdrop Deck (loaded from data.js, persisted in localStorage) */
   const HERO_BACKDROPS = DATA.backdrops;
 
@@ -435,196 +448,7 @@
     return { x, y, z, medial: nx < 0.28 };
   }
 
-  function buildGraph() {
-    const rng = createRng(20261230);
-    isMobileViewport = window.innerWidth < 720;
-    nodes = [];
-    edges = [];
-    pulses = [];
-    shards = [];
-
-    // 1) Dynamic project hub placement driven directly by PROJECTS length (future-proof for N hubs)
-    const hubProjects = Object.values(PROJECTS);
-    hubCount = hubProjects.length;
-    const GOLDEN_ANGLE = 2.399963229728653;
-
-    hubProjects.forEach((p, idx) => {
-      const hemi = idx % 2 === 0 ? -1 : 1;
-      const hemiSlot = Math.floor(idx / 2);
-      const perHemi = Math.max(1, Math.ceil(hubCount / 2));
-
-      // Evenly spread front-to-back across each hemisphere using golden-angle phase offset
-      const t = (hemiSlot + 0.5) / perHemi;
-      const phi = idx * GOLDEN_ANGLE + 0.45;
-      const uz = 0.82 - t * 1.56;
-      const uy = -0.22 + Math.sin(phi) * 0.56 - (idx === 0 ? 0.12 : 0);
-      const ux = Math.max(0.55, 0.78 + Math.cos(phi) * 0.24);
-      const pos = sampleCortexPoint(hemi, ux, uy, uz, 1.06);
-
-      nodes.push({
-        id: p.id,
-        index: idx,
-        isHub: true,
-        hemi,
-        clusterId: p.id,
-        label: p.shortLabel,
-        mobileLabel: p.mobileLabel,
-        project: p,
-        x: pos.x,
-        y: pos.y,
-        z: pos.z,
-        baseX: pos.x,
-        baseY: pos.y,
-        baseZ: pos.z,
-        color: p.hubColor,
-        radius: 9,
-        phase: rng() * Math.PI * 2,
-        degree: 0,
-      });
-    });
-
-    // 2) Ambient dual-hemisphere cortex manifold (~90 nodes on desktop, ~56 on mobile)
-    const perHemisphere = isMobileViewport ? 28 : 46;
-    const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2;
-
-    [-1, 1].forEach((hemi) => {
-      for (let i = 0; i < perHemisphere; i++) {
-        // Fibonacci hemisphere shell distribution with slight inner cortical jitter
-        const k = (i + 0.5) / perHemisphere;
-        const uz = 1 - 2 * k;
-        const rad = Math.sqrt(Math.max(0, 1 - uz * uz));
-        const theta = (2 * Math.PI * i) / GOLDEN_RATIO + (hemi > 0 ? 0.4 : 0);
-
-        // Bias ~80% onto the folded outer shell, ~20% slightly interior medial/callosum zone
-        const isMedialInner = i % 5 === 0;
-        const ux = isMedialInner ? 0.08 + rng() * 0.2 : Math.abs(Math.cos(theta) * rad);
-        const uy = Math.sin(theta) * rad + (rng() - 0.5) * 0.14;
-        const radialScale = isMedialInner ? 0.72 + rng() * 0.16 : 0.94 + rng() * 0.11;
-
-        const pt = sampleCortexPoint(hemi, ux, uy, uz, radialScale);
-        nodes.push({
-          id: `cortex-${hemi < 0 ? 'L' : 'R'}-${i}`,
-          index: nodes.length,
-          isHub: false,
-          hemi,
-          medial: pt.medial || isMedialInner,
-          clusterId: null,
-          label: '',
-          x: pt.x,
-          y: pt.y,
-          z: pt.z,
-          baseX: pt.x,
-          baseY: pt.y,
-          baseZ: pt.z,
-          color: '#9aa4a9',
-          radius: isMedialInner ? 1.4 + rng() * 0.7 : 1.7 + rng() * 1.15,
-          phase: rng() * Math.PI * 2,
-        });
-      }
-    });
-
-    const edgeSet = new Set();
-    function addEdge(a, b, kind, hubId) {
-      if (a === b) return false;
-      const key = a < b ? `${a}-${b}` : `${b}-${a}`;
-      if (edgeSet.has(key)) return false;
-      edgeSet.add(key);
-      edges.push({ a, b, kind, hubId: hubId || null });
-      return true;
-    }
-
-    // 3) Connect each project hub to its nearest cortical neighbors & assign cluster ownership
-    const spokeLimit = isMobileViewport ? 6 : 9;
-    for (let h = 0; h < hubCount; h++) {
-      const hub = nodes[h];
-      const satNames = hub.project.satellites || [];
-      const candidates = [];
-
-      for (let j = hubCount; j < nodes.length; j++) {
-        const d = Math.hypot(
-          hub.baseX - nodes[j].baseX,
-          hub.baseY - nodes[j].baseY,
-          hub.baseZ - nodes[j].baseZ
-        );
-        // Slightly prefer same-hemisphere neighbors
-        const score = d + (nodes[j].hemi === hub.hemi ? 0 : 0.45);
-        candidates.push({ j, score });
-      }
-      candidates.sort((c1, c2) => c1.score - c2.score);
-
-      for (let k = 0; k < Math.min(spokeLimit, candidates.length); k++) {
-        const target = nodes[candidates[k].j];
-        addEdge(h, target.index, 'spoke', hub.id);
-        if (!target.clusterId) {
-          target.clusterId = hub.id;
-          target.color = hub.color;
-          target.radius = Math.max(target.radius, 2.25);
-          if (k < satNames.length) target.label = satNames[k];
-        }
-      }
-    }
-
-    // Subtle inter-hub backbone chain (scales cleanly for any N >= 2)
-    for (let h = 0; h < hubCount; h++) {
-      if (hubCount > 1) {
-        addEdge(h, (h + 1) % hubCount, 'hub', null);
-      }
-    }
-
-    // 4) Local intra-hemisphere cortical edges
-    const maxIntraDist = isMobileViewport ? 1.05 : 0.92;
-    for (let i = hubCount; i < nodes.length; i++) {
-      const ni = nodes[i];
-      const candidates = [];
-      for (let j = i + 1; j < nodes.length; j++) {
-        const nj = nodes[j];
-        if (ni.hemi !== nj.hemi) continue;
-        const d = Math.hypot(
-          ni.baseX - nj.baseX,
-          ni.baseY - nj.baseY,
-          ni.baseZ - nj.baseZ
-        );
-        if (d < maxIntraDist) candidates.push({ j, d });
-      }
-      candidates.sort((c1, c2) => c1.d - c2.d);
-      const limit = Math.min(2, candidates.length);
-      for (let k = 0; k < limit; k++) {
-        const nj = nodes[candidates[k].j];
-        const sameCluster = ni.clusterId && ni.clusterId === nj.clusterId;
-        addEdge(i, nj.index, sameCluster ? 'cluster' : 'mesh', sameCluster ? ni.clusterId : null);
-      }
-    }
-
-    // 5) Denser cross-hemisphere bridge bundle near center (corpus callosum)
-    const leftMedial = [];
-    const rightMedial = [];
-    for (let i = hubCount; i < nodes.length; i++) {
-      const n = nodes[i];
-      if (Math.abs(n.baseX) < 0.72 && Math.abs(n.baseZ) < 1.25 && n.baseY > -0.65 && n.baseY < 0.52) {
-        if (n.hemi < 0) leftMedial.push(n);
-        else rightMedial.push(n);
-      }
-    }
-    leftMedial.forEach((ln) => {
-      const matches = rightMedial
-        .map((rn) => ({
-          idx: rn.index,
-          d: Math.hypot(ln.baseY - rn.baseY, ln.baseZ - rn.baseZ) + Math.abs(ln.baseX + rn.baseX) * 0.4,
-        }))
-        .sort((a, b) => a.d - b.d);
-      const bridges = isMobileViewport ? 1 : 2;
-      for (let k = 0; k < Math.min(bridges, matches.length); k++) {
-        addEdge(ln.index, matches[k].idx, 'callosum', null);
-      }
-    });
-
-    nodes.forEach((n) => (n.degree = 0));
-    edges.forEach((e) => {
-      nodes[e.a].degree += 1;
-      nodes[e.b].degree += 1;
-    });
-
-    // Subtle drifting crystalline glass shards (Ref #3 atmospheric nod)
+  function buildShards(rng) {
     const shardCount = isMobileViewport ? 10 : 20;
     for (let i = 0; i < shardCount; i++) {
       shards.push({
@@ -639,11 +463,309 @@
         skew: 0.3 + rng() * 0.45,
       });
     }
+  }
+
+  function makeEdgeAdder() {
+    const edgeSet = new Set();
+    return function addEdge(a, b, kind, hubId) {
+      if (a === b) return false;
+      const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+      if (edgeSet.has(key)) return false;
+      edgeSet.add(key);
+      edges.push({ a, b, kind, hubId: hubId || null });
+      return true;
+    };
+  }
+
+  // SHAPE 01 (default): Gravitational Well / Event Horizon (Flamm's paraboloid + accretion ring)
+  function buildGravityWell(rng) {
+    const addEdge = makeEdgeAdder();
+    const hubProjects = Object.values(PROJECTS);
+    hubCount = hubProjects.length;
+
+    // 1) Dynamic N-hub placement evenly orbiting the accretion ring
+    hubProjects.forEach((p, idx) => {
+      const ang = (idx / Math.max(1, hubCount)) * Math.PI * 2 + 0.52;
+      const rOrbit = isMobileViewport ? 1.44 : 1.56;
+      const px = Math.cos(ang) * rOrbit;
+      const pz = Math.sin(ang) * rOrbit;
+      const py = -0.34 + Math.sin(idx * 2.1 + 0.4) * 0.16;
+
+      nodes.push({
+        id: p.id,
+        index: idx,
+        isHub: true,
+        clusterId: p.id,
+        label: p.shortLabel,
+        mobileLabel: p.mobileLabel,
+        project: p,
+        x: px,
+        y: py,
+        z: pz,
+        baseX: px,
+        baseY: py,
+        baseZ: pz,
+        color: p.hubColor,
+        radius: 9,
+        phase: rng() * Math.PI * 2,
+        degree: 0,
+      });
+    });
+
+    // 2) Flamm's paraboloid gravity funnel (dense curvature near throat, flat outer spacetime)
+    const rings = isMobileViewport ? 6 : 8;
+    const segs = isMobileViewport ? 12 : 16;
+    const grid = [];
+
+    for (let rIdx = 0; rIdx < rings; rIdx++) {
+      const t = rIdx / (rings - 1);
+      // Quadratic radial spacing concentrates rings around the plunging horizon throat
+      const radius = 0.36 + Math.pow(t, 1.45) * 2.08;
+      // Plunge downward (+Y) toward throat; outer rim flattens near -0.52
+      const yBase = -0.68 + 2.18 / (1 + Math.pow(radius / 0.6, 1.85));
+      const ringIndices = [];
+
+      for (let s = 0; s < segs; s++) {
+        // Gentle frame-dragging swirl near the inner throat
+        const swirl = (1 - t) * 0.58;
+        const ang = (s / segs) * Math.PI * 2 + swirl;
+        const px = Math.cos(ang) * radius;
+        const pz = Math.sin(ang) * radius;
+        const py = yBase + Math.sin(ang * 2 + t * 3) * (0.045 * t);
+
+        const idx = nodes.length;
+        nodes.push({
+          id: `well-${rIdx}-${s}`,
+          index: idx,
+          isHub: false,
+          clusterId: null,
+          label: '',
+          x: px,
+          y: py,
+          z: pz,
+          baseX: px,
+          baseY: py,
+          baseZ: pz,
+          color: rIdx < 2 ? '#e8ecef' : '#9aa4ad',
+          radius: rIdx < 2 ? 2.05 : 1.45 + (1 - t) * 0.55,
+          phase: rng() * Math.PI * 2,
+        });
+        ringIndices.push(idx);
+      }
+      grid.push(ringIndices);
+    }
+
+    // Concentric orbital rings + radial meridian geodesics plunging into throat
+    for (let rIdx = 0; rIdx < rings; rIdx++) {
+      for (let s = 0; s < segs; s++) {
+        const a = grid[rIdx][s];
+        const b = grid[rIdx][(s + 1) % segs];
+        addEdge(a, b, rIdx < 2 ? 'callosum' : 'mesh', null);
+        if (rIdx < rings - 1) {
+          addEdge(a, grid[rIdx + 1][s], 'callosum', null);
+        }
+      }
+    }
+
+    // Connect each orbiting project hub to its nearest funnel lattice nodes + inter-hub orbit
+    const spokeLimit = isMobileViewport ? 5 : 8;
+    for (let h = 0; h < hubCount; h++) {
+      const hub = nodes[h];
+      const satNames = hub.project.satellites || [];
+      const near = [];
+      for (let j = hubCount; j < nodes.length; j++) {
+        const d = Math.hypot(hub.baseX - nodes[j].baseX, hub.baseY - nodes[j].baseY, hub.baseZ - nodes[j].baseZ);
+        near.push({ j, d });
+      }
+      near.sort((a, b) => a.d - b.d);
+      for (let k = 0; k < Math.min(spokeLimit, near.length); k++) {
+        const target = nodes[near[k].j];
+        addEdge(h, target.index, 'spoke', hub.id);
+        if (!target.clusterId) {
+          target.clusterId = hub.id;
+          target.color = hub.color;
+          target.radius = Math.max(target.radius, 2.2);
+          if (k < satNames.length) target.label = satNames[k];
+        }
+      }
+      if (hubCount > 1) addEdge(h, (h + 1) % hubCount, 'hub', null);
+    }
+  }
+
+  // SHAPE 02 (switchable): Twisted (2,3) Trefoil / Möbius Torus Knot (Looped Transformer geometry)
+  function buildTrefoilKnot(rng) {
+    const addEdge = makeEdgeAdder();
+    const hubProjects = Object.values(PROJECTS);
+    hubCount = hubProjects.length;
+
+    function knotPoint(t) {
+      const R = 1.24;
+      const rm = 0.56;
+      const x = (R + rm * Math.cos(3 * t)) * Math.cos(2 * t);
+      const z = (R + rm * Math.cos(3 * t)) * Math.sin(2 * t);
+      const y = rm * Math.sin(3 * t) * 1.18;
+      return { x, y, z };
+    }
+
+    // 1) Dynamic N-hub placement evenly spaced around the trefoil loop
+    hubProjects.forEach((p, idx) => {
+      const t = (idx / Math.max(1, hubCount)) * Math.PI * 2 + 0.35;
+      const cp = knotPoint(t);
+      const mag = Math.hypot(cp.x, cp.z) || 1;
+      const px = cp.x + (cp.x / mag) * 0.24;
+      const pz = cp.z + (cp.z / mag) * 0.24;
+      const py = cp.y;
+
+      nodes.push({
+        id: p.id,
+        index: idx,
+        isHub: true,
+        clusterId: p.id,
+        label: p.shortLabel,
+        mobileLabel: p.mobileLabel,
+        project: p,
+        x: px,
+        y: py,
+        z: pz,
+        baseX: px,
+        baseY: py,
+        baseZ: pz,
+        color: p.hubColor,
+        radius: 9,
+        phase: rng() * Math.PI * 2,
+        degree: 0,
+      });
+    });
+
+    // 2) Tubular twisted ribbon lattice along trefoil centerline
+    const uSteps = isMobileViewport ? 22 : 34;
+    const vSteps = isMobileViewport ? 3 : 4;
+    const tubeR = 0.24;
+    const rings = [];
+
+    for (let u = 0; u < uSteps; u++) {
+      const t = (u / uSteps) * Math.PI * 2;
+      const p0 = knotPoint(t);
+      const p1 = knotPoint(t + 0.01);
+      // Tangent
+      let tx = p1.x - p0.x, ty = p1.y - p0.y, tz = p1.z - p0.z;
+      const tLen = Math.hypot(tx, ty, tz) || 1;
+      tx /= tLen; ty /= tLen; tz /= tLen;
+      // Frame normal via cross with up vector
+      let nx = -tz, ny = 0, nz = tx;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      nx /= nLen; ny /= nLen; nz /= nLen;
+      const bx = ty * nz - tz * ny;
+      const by = tz * nx - tx * nz;
+      const bz = tx * ny - ty * nx;
+
+      const ringIdx = [];
+      for (let v = 0; v < vSteps; v++) {
+        // Half-integer helical twist along the loop gives Möbius ribbon feel
+        const phi = (v / vSteps) * Math.PI * 2 + t * 1.5;
+        const c = Math.cos(phi), s = Math.sin(phi);
+        const px = p0.x + (nx * c + bx * s) * tubeR;
+        const py = p0.y + (ny * c + by * s) * tubeR;
+        const pz = p0.z + (nz * c + bz * s) * tubeR;
+        const idx = nodes.length;
+        nodes.push({
+          id: `knot-${u}-${v}`,
+          index: idx,
+          isHub: false,
+          clusterId: null,
+          label: '',
+          x: px,
+          y: py,
+          z: pz,
+          baseX: px,
+          baseY: py,
+          baseZ: pz,
+          color: v === 0 ? '#e8ecef' : '#9aa4ad',
+          radius: v === 0 ? 1.95 : 1.45,
+          phase: rng() * Math.PI * 2,
+        });
+        ringIdx.push(idx);
+      }
+      rings.push(ringIdx);
+    }
+
+    for (let u = 0; u < uSteps; u++) {
+      const nextU = (u + 1) % uSteps;
+      for (let v = 0; v < vSteps; v++) {
+        const a = rings[u][v];
+        addEdge(a, rings[nextU][v], v === 0 ? 'callosum' : 'mesh', null);
+        addEdge(a, rings[u][(v + 1) % vSteps], 'mesh', null);
+      }
+    }
+
+    // Connect each hub to its nearest ribbon vertices
+    const spokeLimit = isMobileViewport ? 5 : 8;
+    for (let h = 0; h < hubCount; h++) {
+      const hub = nodes[h];
+      const satNames = hub.project.satellites || [];
+      const near = [];
+      for (let j = hubCount; j < nodes.length; j++) {
+        const d = Math.hypot(hub.baseX - nodes[j].baseX, hub.baseY - nodes[j].baseY, hub.baseZ - nodes[j].baseZ);
+        near.push({ j, d });
+      }
+      near.sort((a, b) => a.d - b.d);
+      for (let k = 0; k < Math.min(spokeLimit, near.length); k++) {
+        const target = nodes[near[k].j];
+        addEdge(h, target.index, 'spoke', hub.id);
+        if (!target.clusterId) {
+          target.clusterId = hub.id;
+          target.color = hub.color;
+          target.radius = Math.max(target.radius, 2.2);
+          if (k < satNames.length) target.label = satNames[k];
+        }
+      }
+      if (hubCount > 1) addEdge(h, (h + 1) % hubCount, 'hub', null);
+    }
+  }
+
+  function buildGraph() {
+    const rng = createRng(20270102);
+    isMobileViewport = window.innerWidth < 720;
+    nodes = [];
+    edges = [];
+    pulses = [];
+    shards = [];
+
+    if (graphShape === 'knot') {
+      buildTrefoilKnot(rng);
+    } else {
+      buildGravityWell(rng);
+    }
+
+    nodes.forEach((n) => (n.degree = 0));
+    edges.forEach((e) => {
+      nodes[e.a].degree += 1;
+      nodes[e.b].degree += 1;
+    });
+
+    buildShards(rng);
 
     if (hudGraphStats) {
       hudGraphStats.textContent = `${nodes.length}N · ${edges.length}E`;
     }
   }
+
+  function setGraphShape(shape, announce) {
+    if (!GRAPH_SHAPES.includes(shape)) return;
+    graphShape = shape;
+    try { localStorage.setItem('jeyqwe_graph_shape', shape); } catch { /* ignore */ }
+    updateShapeLabel();
+    buildGraph();
+    if (announce) {
+      showToast(shape === 'well' ? 'SHAPE // EVENT HORIZON WELL' : 'SHAPE // TREFOIL LOOP KNOT');
+    }
+  }
+
+  function cycleGraphShape() {
+    const nextIdx = (GRAPH_SHAPES.indexOf(graphShape) + 1) % GRAPH_SHAPES.length;
+    setGraphShape(GRAPH_SHAPES[nextIdx], true);
+  }
+  if (cycleShapeBtn) cycleShapeBtn.addEventListener('click', cycleGraphShape);
 
   function resizeCanvas() {
     if (!canvas) return;
@@ -1023,6 +1145,30 @@
     bgGlow.addColorStop(1, 'rgba(7, 8, 9, 0)');
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, width, height);
+
+    // Event Horizon core + tilted photon ring when WELL shape is active
+    if (graphShape === 'well') {
+      const eh = projectNode({ baseX: 0, baseY: -0.08, baseZ: 0, phase: 0 }, sinY, cosY, sinX, cosX, timeSec);
+      const ehR = Math.max(20, (isMobileViewport ? 28 : 42) * (eh.scale / 145));
+      ctx.save();
+      ctx.translate(eh.x, eh.y);
+      ctx.beginPath();
+      ctx.arc(0, 0, ehR, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(7, 8, 9, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(232, 236, 239, 0.52)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Tilted razor-thin photon accretion ellipse
+      ctx.rotate(-0.18 + Math.sin(cam.rotY) * 0.12);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, ehR * 1.62, ehR * 0.34, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(232, 236, 239, 0.28)';
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 1) Draw edges
     for (let i = 0; i < edges.length; i++) {
@@ -1912,6 +2058,9 @@
     { group: 'ACTIONS', title: 'Open CV.PDF', meta: META.cvPdfPath ? 'PDF' : 'PRINT', tone: '', run: () => handleCvOpen() },
     { group: 'GRAPH', title: 'Reset 3D Graph Orbit', meta: 'CAMERA', tone: '', run: () => { smoothScrollTo('#hero'); resetGraphView(); } },
     { group: 'LAYERS', title: 'Toggle ASCII Cortex Mode [ASC]', meta: 'SHIFT+A', tone: 'bone', run: () => flipAscii() },
+    { group: 'LAYERS', title: 'Cycle 3D Shape: Well ↔ Trefoil Knot', meta: 'SHIFT+S', tone: 'bone', run: () => cycleGraphShape() },
+    { group: 'LAYERS', title: 'Shape: Event Horizon Well (Default)', meta: 'WELL', tone: '', run: () => { setGraphShape('well', true); smoothScrollTo('#hero'); } },
+    { group: 'LAYERS', title: 'Shape: Twisted Trefoil Knot (Loop LM)', meta: 'KNOT', tone: '', run: () => { setGraphShape('knot', true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Toggle Hero Anime Backdrop [ART]', meta: 'LAYER', tone: 'bone', run: () => { if (flipArt) flipArt(); } },
     { group: 'LAYERS', title: `Cycle Hero Backdrop (01→${String(HERO_BACKDROPS.length).padStart(2, '0')})`, meta: 'SHIFT+B', tone: 'bone', run: () => cycleHeroBackdrop() },
     ...HERO_BACKDROPS.map((bg, i) => ({
@@ -2055,6 +2204,12 @@
   if (paletteBackdrop) paletteBackdrop.addEventListener('click', closePalette);
 
   document.addEventListener('keydown', (e) => {
+    if (e.shiftKey && e.key.toLowerCase() === 's' && document.activeElement !== paletteInput) {
+      e.preventDefault();
+      cycleGraphShape();
+      return;
+    }
+
     if (e.shiftKey && e.key.toLowerCase() === 'a' && document.activeElement !== paletteInput) {
       e.preventDefault();
       flipAscii();

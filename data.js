@@ -17,6 +17,9 @@ window.PORTFOLIO_DATA = {
     // Drop your compiled cv.pdf into the repo root and set this to 'cv.pdf'
     // to make the top-right CV.PDF button open the real PDF directly.
     cvPdfPath: null,
+    // Optional: drop an ambient audio file (e.g. 'assets/bg-audio.mp3') to replace
+    // the built-in synthesized glacial drone when the user toggles [SND].
+    bgAudioPath: null,
   },
 
   /* ------------------------------------------------------------------------

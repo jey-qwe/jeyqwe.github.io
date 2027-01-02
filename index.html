@@ -168,6 +168,8 @@
           <button type="button" class="layer-btn is-on" id="toggle-graph-btn" aria-pressed="true" title="Toggle 3D manifold">MAP</button>
           <button type="button" class="layer-btn" id="toggle-ascii-btn" aria-pressed="false" title="Toggle ASCII mode (Shift+A)">ASC</button>
           <button type="button" class="layer-btn is-on" id="toggle-dither-btn" aria-pressed="true" title="Toggle dither/scanline">DTH</button>
+          <button type="button" class="layer-btn" id="toggle-sound-btn" aria-pressed="false" title="Toggle ambient audio &amp; SFX (Shift+M)">SND</button>
+          <button type="button" class="layer-btn" id="toggle-zen-btn" aria-pressed="false" title="Zen exhibition mode (Shift+Z)">ZEN</button>
           <button type="button" class="layer-btn layer-cycle-btn" id="cycle-shape-btn" title="Cycle 3D shape: Well / Knot (Shift+S)">WELL</button>
           <button type="button" class="layer-btn layer-cycle-btn" id="cycle-art-btn" title="Cycle background artwork (Shift+B)">01/04</button>
         </div>
@@ -191,6 +193,9 @@
         <div class="tooltip-meta" id="tooltip-meta"></div>
       </div>
 
+      <!-- Subtle floating exit control visible only in ZEN exhibition mode -->
+      <button type="button" class="zen-exit-pill mono" id="zen-exit-btn" aria-label="Exit Zen mode">ZEN // EXIT [SHIFT+Z]</button>
+
       <!-- Corner Crosshair Frame Brackets -->
       <div class="frame-cross fc-tl" aria-hidden="true">+</div>
       <div class="frame-cross fc-tr" aria-hidden="true">+</div>
@@ -208,7 +213,7 @@
           <div class="hero-hint mono">
             <span class="hint-chip">DRAG</span><span>ORBIT</span>
             <span class="hint-sep">/</span>
-            <span class="hint-chip">CLICK HUB</span><span>INSPECT</span>
+            <span class="hint-chip">HOLD SPACE</span><span>COLLAPSE</span>
             <span class="hint-sep">/</span>
             <span class="hint-chip">⌘K</span><span>INDEX</span>
           </div>
@@ -420,6 +425,7 @@
         <a href="https://github.com/jey-qwe" target="_blank" rel="noopener noreferrer">GITHUB (jey-qwe)</a>
         <button type="button" class="footer-btn" id="footer-cv-btn">CV.PDF</button>
         <button type="button" class="footer-btn" id="footer-cmd-btn">⌘K</button>
+        <a href="lab.html" class="secret-lab-link" title="Testroom" aria-label="Open secret testroom">◊</a>
       </div>
     </div>
   </footer>

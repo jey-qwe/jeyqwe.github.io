@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAB // Testroom — JeyQwe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070809'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23e8ecef' stroke-width='1.5'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23e8ecef'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070809;
+      --bone: #e8ecef;
+      --silver: #9aa4ad;
+      --dim: #5d646b;
+      --rule: rgba(232, 236, 239, 0.16);
+      --rule-strong: rgba(232, 236, 239, 0.36);
+      --mono: 'IBM Plex Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--bone);
+      font-family: var(--mono);
+    }
+    .bg-art {
+      position: fixed;
+      inset: 0;
+      background: url('assets/bg-crt-room.jpg') center/cover no-repeat;
+      filter: grayscale(100%) contrast(1.08) brightness(0.72);
+      opacity: 0.34;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .dither {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(7,8,9,0.55) 0.75px, transparent 0.75px),
+        linear-gradient(to bottom, rgba(232,236,239,0.03) 1px, transparent 1px);
+      background-size: 3px 3px, 100% 3px;
+      opacity: 0.32;
+    }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 15%, rgba(7,8,9,0.88) 100%);
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--rule);
+      background: rgba(7,8,9,0.52);
+      backdrop-filter: blur(8px);
+    }
+    .plate {
+      display: inline-block;
+      background: var(--bone);
+      color: var(--bg);
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      padding: 3px 8px;
+      margin-right: 10px;
+    }
+    .meta { font-size: 0.64rem; color: var(--silver); letter-spacing: 0.1em; }
+    .back-link {
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: var(--bone);
+      text-decoration: none;
+      border: 1px solid var(--rule-strong);
+      padding: 5px 10px;
+    }
+    .back-link:hover { background: var(--bone); color: var(--bg); }
+
+    .panel {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      z-index: 20;
+      width: min(300px, calc(100vw - 44px));
+      background: rgba(7,8,9,0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--rule-strong);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--rule-strong);
+    }
+    .btn {
+      font: inherit;
+      font-size: 0.58rem;
+      letter-spacing: 0.11em;
+      color: var(--silver);
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+    .btn:last-child { border-right: none; }
+    .btn.is-active { background: var(--bone); color: var(--bg); font-weight: 600; }
+
+    .ctrl {
+      display: grid;
+      grid-template-columns: 70px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--silver);
+    }
+    .ctrl input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 1px;
+      background: var(--rule-strong);
+      outline: none;
+    }
+    .ctrl input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 9px; height: 9px;
+      background: var(--bone);
+      border: 1px solid var(--bg);
+      cursor: pointer;
+    }
+    .ctrl-val { text-align: right; color: var(--bone); font-variant-numeric: tabular-nums; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--rule);
+    }
+    .act-btn {
+      font: inherit;
+      font-size: 0.58rem;
+      letter-spacing: 0.11em;
+      color: var(--bone);
+      background: transparent;
+      border: 1px solid var(--rule-strong);
+      padding: 6px;
+      cursor: pointer;
+    }
+    .act-btn.is-active, .act-btn:hover { background: var(--bone); color: var(--bg); }
+
+    .hint {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 20;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      color: var(--silver);
+      text-align: right;
+    }
+    body.is-zen .topbar, body.is-zen .panel, body.is-zen .hint { opacity: 0; pointer-events: none; }
+    .topbar, .panel, .hint { transition: opacity 0.3s; }
+    @media (max-width: 640px) { .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="bg-art" id="bg-art"></div>
+  <div class="dither" id="dither"></div>
+  <div class="vignette"></div>
+  <canvas id="c"></canvas>
+
+  <header class="topbar">
+    <div>
+      <span class="plate">LAB // 00</span>
+      <span class="meta" id="stats">TESTROOM · 60FPS</span>
+    </div>
+    <a href="./" class="back-link">← INDEX</a>
+  </header>
+
+  <section class="panel" aria-label="Testroom parameters">
+    <div class="mode-row">
+      <button type="button" class="btn is-active" data-mode="lorenz">LORENZ</button>
+      <button type="button" class="btn" data-mode="well">WELL</button>
+      <button type="button" class="btn" data-mode="knot">KNOT</button>
+    </div>
+
+    <label class="ctrl"><span>GRAVITY</span><input type="range" id="s-grav" min="0" max="2.5" step="0.05" value="1.0"><span class="ctrl-val" id="v-grav">1.00</span></label>
+    <label class="ctrl"><span>TRAIL</span><input type="range" id="s-trail" min="0" max="0.92" step="0.02" value="0.0"><span class="ctrl-val" id="v-trail">0.00</span></label>
+    <label class="ctrl"><span>SPEED</span><input type="range" id="s-speed" min="0" max="2.5" step="0.05" value="0.8"><span class="ctrl-val" id="v-speed">0.80</span></label>
+    <label class="ctrl"><span>DITHER</span><input type="range" id="s-dither" min="0" max="0.85" step="0.05" value="0.32"><span class="ctrl-val" id="v-dither">0.32</span></label>
+    <label class="ctrl"><span>BG ART</span><input type="range" id="s-art" min="0" max="0.85" step="0.05" value="0.34"><span class="ctrl-val" id="v-art">0.34</span></label>
+
+    <div class="actions">
+      <button type="button" class="act-btn" id="btn-ascii">ASC: OFF</button>
+      <button type="button" class="act-btn" id="btn-reset">RESET</button>
+    </div>
+  </section>
+
+  <div class="hint">
+    DRAG TO ORBIT · HOLD SPACE TO COLLAPSE · SHIFT+Z ZEN
+  </div>
+
+  <script>
+    (function () {
+      const c = document.getElementById('c');
+      const ctx = c.getContext('2d');
+      const statsEl = document.getElementById('stats');
+      const bgArt = document.getElementById('bg-art');
+      const ditherEl = document.getElementById('dither');
+
+      let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function resize() {
+        w = window.innerWidth; h = window.innerHeight;
+        c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const cfg = { mode: 'lorenz', grav: 1.0, trail: 0.0, speed: 0.8, dither: 0.32, art: 0.34, ascii: false };
+      let rotX = 0.32, rotY = -0.45, dragging = false, lx = 0, ly = 0;
+      let px = -9999, py = -9999, inside = false;
+      let vortexHeld = false, vortex = 0, vortexVel = 0;
+
+      let pts = [], links = [];
+      function build(mode) {
+        pts = []; links = [];
+        if (mode === 'lorenz') {
+          let x = 0.1, y = 0, z = 0;
+          const sigma = 10, rho = 28, beta = 8 / 3, dt = 0.008;
+          for (let i = 0; i < 650; i++) {
+            const dx = sigma * (y - x);
+            const dy = x * (rho - z) - y;
+            const dz = x * y - beta * z;
+            x += dx * dt; y += dy * dt; z += dz * dt;
+            pts.push({ x: x * 0.095, y: (z - 25) * 0.085, z: y * 0.095 });
+            if (i > 0) links.push([i - 1, i]);
+          }
+        } else if (mode === 'well') {
+          const rings = 9, segs = 18;
+          for (let r = 0; r < rings; r++) {
+            const t = r / (rings - 1);
+            const rad = 0.32 + Math.pow(t, 1.4) * 2.2;
+            const yBase = -0.7 + 2.3 / (1 + Math.pow(rad / 0.58, 1.85));
+            for (let s = 0; s < segs; s++) {
+              const a = (s / segs) * Math.PI * 2 + (1 - t) * 0.65;
+              const i = pts.length;
+              pts.push({ x: Math.cos(a) * rad, y: yBase, z: Math.sin(a) * rad });
+              const nextS = r * segs + ((s + 1) % segs);
+              links.push([i, nextS]);
+              if (r < rings - 1) links.push([i, (r + 1) * segs + s]);
+            }
+          }
+        } else {
+          const uN = 48, vN = 5;
+          for (let u = 0; u < uN; u++) {
+            const t = (u / uN) * Math.PI * 2;
+            const p0 = knotPt(t), p1 = knotPt(t + 0.01);
+            let tx = p1.x - p0.x, ty = p1.y - p0.y, tz = p1.z - p0.z;
+            const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+            let nx = -tz, nz = tx, nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+            const bx = ty * nz, by = tz * nx - tx * nz, bz = -ty * nx;
+            for (let v = 0; v < vN; v++) {
+              const phi = (v / vN) * Math.PI * 2 + t * 1.5;
+              const i = pts.length;
+              pts.push({ x: p0.x + (nx * Math.cos(phi) + bx * Math.sin(phi)) * 0.28, y: p0.y + by * Math.sin(phi) * 0.28, z: p0.z + (nz * Math.cos(phi) + bz * Math.sin(phi)) * 0.28 });
+              links.push([i, ((u + 1) % uN) * vN + v]);
+              links.push([i, u * vN + ((v + 1) % vN)]);
+            }
+          }
+        }
+        statsEl.textContent = `TESTROOM // ${mode.toUpperCase()} · ${pts.length}N · ${links.length}E`;
+      }
+      function knotPt(t) {
+        const R = 1.25, rm = 0.56;
+        return { x: (R + rm * Math.cos(3 * t)) * Math.cos(2 * t), y: rm * Math.sin(3 * t) * 1.15, z: (R + rm * Math.cos(3 * t)) * Math.sin(2 * t) };
+      }
+      build(cfg.mode);
+
+      // UI hooks
+      document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-mode]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        cfg.mode = b.dataset.mode;
+        ctx.clearRect(0, 0, w, h);
+        build(cfg.mode);
+      }));
+      function wire(id, key, cb) {
+        const el = document.getElementById('s-' + id);
+        const val = document.getElementById('v-' + id);
+        el.addEventListener('input', () => {
+          cfg[key] = parseFloat(el.value);
+          val.textContent = cfg[key].toFixed(2);
+          if (cb) cb(cfg[key]);
+        });
+      }
+      wire('grav', 'grav');
+      wire('trail', 'trail', (v) => { if (v === 0) ctx.clearRect(0, 0, w, h); });
+      wire('speed', 'speed');
+      wire('dither', 'dither', (v) => { ditherEl.style.opacity = String(v); });
+      wire('art', 'art', (v) => { bgArt.style.opacity = String(v); });
+
+      const btnAscii = document.getElementById('btn-ascii');
+      btnAscii.addEventListener('click', () => {
+        cfg.ascii = !cfg.ascii;
+        btnAscii.classList.toggle('is-active', cfg.ascii);
+        btnAscii.textContent = `ASC: ${cfg.ascii ? 'ON' : 'OFF'}`;
+        ctx.clearRect(0, 0, w, h);
+      });
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        rotX = 0.32; rotY = -0.45;
+        ctx.clearRect(0, 0, w, h);
+      });
+
+      c.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; c.setPointerCapture(e.pointerId); });
+      c.addEventListener('pointermove', (e) => {
+        px = e.clientX; py = e.clientY; inside = true;
+        if (dragging) {
+          rotY += (e.clientX - lx) * 0.006;
+          rotX = Math.max(-1.2, Math.min(1.2, rotX + (e.clientY - ly) * 0.005));
+          lx = e.clientX; ly = e.clientY;
+        }
+      });
+      c.addEventListener('pointerup', () => { dragging = false; });
+      c.addEventListener('pointerleave', () => { inside = false; dragging = false; });
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !e.repeat) { e.preventDefault(); vortexHeld = true; }
+        if (e.shiftKey && e.key.toLowerCase() === 'z') document.body.classList.toggle('is-zen');
+      });
+      window.addEventListener('keyup', (e) => { if (e.code === 'Space') vortexHeld = false; });
+      window.addEventListener('blur', () => { vortexHeld = false; });
+
+      let last = performance.now();
+      const RAMP = ' .:-=+*#%@';
+      function tick(now) {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if (!dragging) rotY += dt * 0.22 * cfg.speed;
+
+        const targetV = vortexHeld ? 1 : 0;
+        vortexVel += ((targetV - vortex) * (vortexHeld ? 14 : 68) - vortexVel * 7.2) * dt;
+        vortex += vortexVel * dt;
+
+        if (cfg.trail > 0.01) {
+          ctx.fillStyle = `rgba(7, 8, 9, ${Math.max(0.05, 1 - cfg.trail)})`;
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          ctx.clearRect(0, 0, w, h);
+        }
+
+        const sy = Math.sin(rotY), cy = Math.cos(rotY), sx = Math.sin(rotX), cx = Math.cos(rotX);
+        const focal = Math.min(w, h) * 0.78;
+        const proj = pts.map((p) => {
+          let x = p.x, y = p.y, z = p.z;
+          if (vortex > 0.002) {
+            const pull = Math.max(0.12, 1 - vortex * 0.78);
+            const ang = vortex * 1.4;
+            const tx = (x * Math.cos(ang) - z * Math.sin(ang)) * pull;
+            const tz = (x * Math.sin(ang) + z * Math.cos(ang)) * pull;
+            x = tx; z = tz; y *= (1 - vortex * 0.45);
+          }
+          const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+          const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+          const scale = focal / Math.max(1.2, 5.2 + z2 * 1.3);
+          let ox = w * 0.5 + x1 * scale, oy = h * 0.48 + y2 * scale;
+          if (inside && !dragging && cfg.grav > 0) {
+            const dx = ox - px, dy = oy - py;
+            const d2 = dx * dx + dy * dy + 2200;
+            if (d2 < 95000) {
+              const lens = (110000 / d2) * cfg.grav * (1 - Math.sqrt(d2) / 310);
+              const inv = 1 / Math.sqrt(d2);
+              ox += dx * inv * lens * 0.45;
+              oy += dy * inv * lens * 0.45;
+            }
+          }
+          return { x: ox, y: oy, z: z2 };
+        });
+
+        if (cfg.ascii) {
+          const cw = 10, ch = 14, cols = Math.floor(w / cw), rows = Math.floor(h / ch);
+          const buf = new Float32Array(cols * rows);
+          for (let i = 0; i < proj.length; i++) {
+            const col = Math.floor(proj[i].x / cw), row = Math.floor(proj[i].y / ch);
+            if (col >= 0 && col < cols && row >= 0 && row < rows) {
+              const e = Math.min(1, 0.45 + (1 - (proj[i].z + 2.5) / 5) * 0.55);
+              if (e > buf[row * cols + col]) buf[row * cols + col] = e;
+            }
+          }
+          ctx.font = '500 11.5px "IBM Plex Mono", monospace';
+          ctx.textBaseline = 'top';
+          for (let r = 0; r < rows; r++) for (let col = 0; col < cols; col++) {
+            const v = buf[r * cols + col];
+            if (v < 0.08) continue;
+            ctx.fillStyle = v > 0.7 ? `rgba(232,236,239,${v})` : `rgba(154,164,173,${0.3 + v * 0.6})`;
+            ctx.fillText(RAMP[Math.min(RAMP.length - 1, Math.floor(v * RAMP.length))], col * cw, r * ch);
+          }
+        } else {
+          ctx.lineWidth = cfg.mode === 'lorenz' ? 1.0 : 0.75;
+          ctx.strokeStyle = cfg.mode === 'lorenz' ? 'rgba(232,236,239,0.52)' : 'rgba(154,164,173,0.34)';
+          ctx.beginPath();
+          for (let i = 0; i < links.length; i++) {
+            const a = proj[links[i][0]], b = proj[links[i][1]];
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+          }
+          ctx.stroke();
+
+          if (cfg.mode !== 'lorenz') {
+            ctx.fillStyle = 'rgba(232,236,239,0.72)';
+            for (let i = 0; i < proj.length; i++) {
+              ctx.fillRect(proj[i].x - 1, proj[i].y - 1, 2, 2);
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

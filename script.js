@@ -767,6 +767,140 @@
   }
   if (cycleShapeBtn) cycleShapeBtn.addEventListener('click', cycleGraphShape);
 
+  /* ZEN Exhibition Mode (Shift+Z) */
+  const toggleZenBtn = document.getElementById('toggle-zen-btn');
+  const zenExitBtn = document.getElementById('zen-exit-btn');
+  let zenMode = false;
+  function flipZen() {
+    zenMode = !zenMode;
+    document.body.classList.toggle('is-zen', zenMode);
+    if (toggleZenBtn) {
+      toggleZenBtn.classList.toggle('is-on', zenMode);
+      toggleZenBtn.setAttribute('aria-pressed', String(zenMode));
+    }
+    if (zenMode) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeProjectDrawer();
+      closeCvModal();
+      closePalette();
+    }
+    playTick(zenMode ? 420 : 280);
+    if (!zenMode) showToast('ZEN // EXIT');
+  }
+  if (toggleZenBtn) toggleZenBtn.addEventListener('click', flipZen);
+  if (zenExitBtn) zenExitBtn.addEventListener('click', flipZen);
+
+  /* Synthesized Glacial Drone + Mechanical Relay Foley (Web Audio API, muted by default)
+     If META.bgAudioPath is set (e.g. 'assets/bg-audio.mp3'), plays that file instead. */
+  const toggleSoundBtn = document.getElementById('toggle-sound-btn');
+  let soundOn = false;
+  let audioCtx = null;
+  let droneGain = null;
+  let bgAudioEl = null;
+
+  function ensureAudio() {
+    if (META.bgAudioPath) {
+      if (!bgAudioEl) {
+        bgAudioEl = new Audio(META.bgAudioPath);
+        bgAudioEl.loop = true;
+        bgAudioEl.volume = 0.28;
+      }
+      return;
+    }
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      droneGain = audioCtx.createGain();
+      droneGain.gain.value = 0.0;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 175;
+      filter.Q.value = 2.4;
+
+      // Detuned glacial sub-drone oscillators
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      o1.type = 'sine';
+      o2.type = 'triangle';
+      o1.frequency.value = 55;     // A1 sub
+      o2.frequency.value = 82.41;  // E2 fifth
+
+      // Slow breathing LFO modulating filter cutoff
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.07;
+      lfoGain.gain.value = 65;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+
+      const g2 = audioCtx.createGain();
+      g2.gain.value = 0.26;
+
+      o1.connect(filter);
+      o2.connect(g2);
+      g2.connect(filter);
+      filter.connect(droneGain);
+      droneGain.connect(audioCtx.destination);
+
+      o1.start();
+      o2.start();
+      lfo.start();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTick(freq) {
+    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq || 680, now);
+      osc.frequency.exponentialRampToValueAtTime((freq || 680) * 0.42, now + 0.028);
+      g.gain.setValueAtTime(0.024, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.036);
+    } catch { /* ignore */ }
+  }
+
+  function flipSound() {
+    soundOn = !soundOn;
+    if (toggleSoundBtn) {
+      toggleSoundBtn.classList.toggle('is-on', soundOn);
+      toggleSoundBtn.setAttribute('aria-pressed', String(soundOn));
+    }
+    if (soundOn) {
+      ensureAudio();
+      if (bgAudioEl) bgAudioEl.play().catch(() => {});
+      if (droneGain && audioCtx) {
+        droneGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        droneGain.gain.linearRampToValueAtTime(0.075, audioCtx.currentTime + 0.8);
+      }
+      playTick(540);
+      showToast('AUDIO // ON');
+    } else {
+      if (bgAudioEl) bgAudioEl.pause();
+      if (droneGain && audioCtx) {
+        droneGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        droneGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 0.4);
+      }
+      showToast('AUDIO // MUTED');
+    }
+  }
+  if (toggleSoundBtn) toggleSoundBtn.addEventListener('click', flipSound);
+
+  // Subtle click foley on rail toggles & shape switch
+  [toggleArtBtn, toggleGraphBtn, toggleAsciiBtn, toggleDitherBtn, cycleShapeBtn, cycleArtBtn].forEach((b) => {
+    if (b) b.addEventListener('click', () => playTick(620));
+  });
+
   function resizeCanvas() {
     if (!canvas) return;
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -789,11 +923,28 @@
     }
   }
 
+  // Singularity vortex state (Hold Space to collapse; release for damped spring snap-back)
+  let vortexHeld = false;
+  let vortexVal = 0;
+  let vortexVel = 0;
+
   function projectNode(node, sinY, cosY, sinX, cosX, timeSec) {
     const breathe = prefersReducedMotion ? 0 : 0.04;
-    const nx = node.baseX + Math.sin(timeSec * 0.55 + node.phase) * breathe;
-    const ny = node.baseY + Math.cos(timeSec * 0.48 + node.phase * 1.3) * breathe;
-    const nz = node.baseZ + Math.sin(timeSec * 0.42 + node.phase * 0.7) * breathe;
+    let nx = node.baseX + Math.sin(timeSec * 0.55 + node.phase) * breathe;
+    let ny = node.baseY + Math.cos(timeSec * 0.48 + node.phase * 1.3) * breathe;
+    let nz = node.baseZ + Math.sin(timeSec * 0.42 + node.phase * 0.7) * breathe;
+
+    // Hold-to-collapse singularity pull + subtle spiral swirl
+    if (vortexVal > 0.002) {
+      const pull = Math.max(0.14, 1 - vortexVal * 0.74);
+      const swirl = vortexVal * 1.15 * (1 - Math.min(0.6, Math.hypot(nx, nz) * 0.22));
+      const sc = Math.cos(swirl), ss = Math.sin(swirl);
+      const rx = (nx * sc - nz * ss) * pull;
+      const rz = (nx * ss + nz * sc) * pull;
+      nx = rx;
+      nz = rz;
+      ny = ny * (1 - vortexVal * 0.42) + vortexVal * 0.14;
+    }
 
     const x1 = nx * cosY - nz * sinY;
     const z1 = nx * sinY + nz * cosY;
@@ -805,9 +956,25 @@
     const scale = (cam.focal * cam.zoom) / Math.max(1.2, depth * 1.45);
     const centerY = height * (isMobileViewport ? 0.41 : 0.45);
 
+    let sx = width * 0.5 + x1 * scale;
+    let sy = centerY + y2 * scale;
+
+    // Lightweight cursor gravitational lensing (~5 FLOPs/vertex, <0.02ms/frame)
+    if (pointer.inside && !cam.dragging && !prefersReducedMotion) {
+      const dx = sx - pointer.x;
+      const dy = sy - pointer.y;
+      const distSq = dx * dx + dy * dy + 2600; // softened core avoids singularity spike
+      if (distSq < 90000) {
+        const lens = (118000 / distSq) * (1 - Math.min(1, Math.sqrt(distSq) / 300));
+        const inv = 1 / Math.sqrt(distSq);
+        sx += dx * inv * lens * 0.34;
+        sy += dy * inv * lens * 0.34;
+      }
+    }
+
     return {
-      x: width * 0.5 + x1 * scale,
-      y: centerY + y2 * scale,
+      x: sx,
+      y: sy,
       z: z2,
       depth,
       scale,
@@ -975,12 +1142,24 @@
     const sinX = Math.sin(cam.rotX);
     const cosX = Math.cos(cam.rotX);
 
+    // Damped spring physics for Hold-Space singularity collapse
+    const targetVortex = vortexHeld ? 1.0 : 0.0;
+    const stiffness = vortexHeld ? 14 : 68;
+    const damping = vortexHeld ? 6.5 : 7.8;
+    vortexVel += ((targetVortex - vortexVal) * stiffness - vortexVel * damping) * dt;
+    vortexVal += vortexVel * dt;
+    if (!vortexHeld && Math.abs(vortexVal) < 0.001 && Math.abs(vortexVel) < 0.001) {
+      vortexVal = 0;
+      vortexVel = 0;
+    }
+
     projected = nodes.map((n) => projectNode(n, sinY, cosY, sinX, cosX, timeSec));
 
     const activeHover = findHoveredHub();
     const activeHubId = activeHover ? activeHover.node.id : focusedHubId;
     if ((activeHover && activeHover.node.id) !== (hoveredHub && hoveredHub.node.id)) {
       hoveredHub = activeHover;
+      if (hoveredHub) playTick(780);
       canvas.classList.toggle('is-hovering-hub', Boolean(hoveredHub));
     }
     updateTooltip(hoveredHub);
@@ -2058,6 +2237,9 @@
     { group: 'ACTIONS', title: 'Open CV.PDF', meta: META.cvPdfPath ? 'PDF' : 'PRINT', tone: '', run: () => handleCvOpen() },
     { group: 'GRAPH', title: 'Reset 3D Graph Orbit', meta: 'CAMERA', tone: '', run: () => { smoothScrollTo('#hero'); resetGraphView(); } },
     { group: 'LAYERS', title: 'Toggle ASCII Cortex Mode [ASC]', meta: 'SHIFT+A', tone: 'bone', run: () => flipAscii() },
+    { group: 'LAYERS', title: 'Toggle Zen Exhibition Mode [ZEN]', meta: 'SHIFT+Z', tone: 'bone', run: () => flipZen() },
+    { group: 'LAYERS', title: 'Toggle Audio & UI Foley [SND]', meta: 'SHIFT+M', tone: '', run: () => flipSound() },
+    { group: 'NAVIGATE', title: 'Secret Testroom (LAB // Lorenz & Sliders)', meta: 'lab.html', tone: 'ochre', run: () => { window.location.href = 'lab.html'; } },
     { group: 'LAYERS', title: 'Cycle 3D Shape: Well ↔ Trefoil Knot', meta: 'SHIFT+S', tone: 'bone', run: () => cycleGraphShape() },
     { group: 'LAYERS', title: 'Shape: Event Horizon Well (Default)', meta: 'WELL', tone: '', run: () => { setGraphShape('well', true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Shape: Twisted Trefoil Knot (Loop LM)', meta: 'KNOT', tone: '', run: () => { setGraphShape('knot', true); smoothScrollTo('#hero'); } },
@@ -2204,6 +2386,30 @@
   if (paletteBackdrop) paletteBackdrop.addEventListener('click', closePalette);
 
   document.addEventListener('keydown', (e) => {
+    const typing = document.activeElement === paletteInput || (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName));
+
+    if (e.code === 'Space' && !typing && !e.repeat && window.scrollY < window.innerHeight * 0.65 &&
+        !(palette && palette.classList.contains('is-open')) &&
+        !(drawer && drawer.classList.contains('is-open')) &&
+        !(cvModal && cvModal.classList.contains('is-open'))) {
+      e.preventDefault();
+      vortexHeld = true;
+      playTick(220);
+      return;
+    }
+
+    if (e.shiftKey && e.key.toLowerCase() === 'z' && !typing) {
+      e.preventDefault();
+      flipZen();
+      return;
+    }
+
+    if (e.shiftKey && e.key.toLowerCase() === 'm' && !typing) {
+      e.preventDefault();
+      flipSound();
+      return;
+    }
+
     if (e.shiftKey && e.key.toLowerCase() === 's' && document.activeElement !== paletteInput) {
       e.preventDefault();
       cycleGraphShape();
@@ -2233,6 +2439,15 @@
       if (palette && palette.classList.contains('is-open')) closePalette();
       else if (cvModal && cvModal.classList.contains('is-open')) closeCvModal();
       else if (drawer && drawer.classList.contains('is-open')) closeProjectDrawer();
+      else if (zenMode) flipZen();
     }
   });
+
+  document.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && vortexHeld) {
+      vortexHeld = false;
+      playTick(480);
+    }
+  });
+  window.addEventListener('blur', () => { vortexHeld = false; });
 })();

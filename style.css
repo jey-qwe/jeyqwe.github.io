@@ -2496,3 +2496,68 @@ body.no-graph #neural-canvas {
     border-bottom: none;
   }
 }
+
+/* ==========================================================================
+   ZEN EXHIBITION MODE & SECRET TESTROOM GLYPH
+   ========================================================================== */
+.hud-top,
+.hud-rail,
+.hero-bottom,
+.frame-cross {
+  transition: opacity 0.38s var(--ease-out);
+}
+
+body.is-zen {
+  overflow: hidden;
+}
+
+body.is-zen .hud-top,
+body.is-zen .hud-rail,
+body.is-zen .hero-bottom,
+body.is-zen .frame-cross {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zen-exit-pill {
+  position: fixed;
+  top: 20px;
+  right: 22px;
+  z-index: 75;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--bone);
+  border: 1px solid var(--rule-strong);
+  background: rgba(7, 8, 9, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 5px 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out), background 0.16s, color 0.16s;
+}
+
+body.is-zen .zen-exit-pill {
+  opacity: 0.55;
+  pointer-events: auto;
+}
+
+body.is-zen .zen-exit-pill:hover {
+  opacity: 1;
+  background: var(--bone);
+  color: var(--bg);
+}
+
+.secret-lab-link {
+  color: var(--ash-dim);
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0 2px;
+  transition: color 0.2s, transform 0.25s var(--ease-out);
+  text-decoration: none !important;
+}
+
+.secret-lab-link:hover {
+  color: var(--bone);
+  transform: rotate(45deg);
+}

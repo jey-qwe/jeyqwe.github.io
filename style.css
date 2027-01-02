@@ -2561,3 +2561,70 @@ body.is-zen .zen-exit-pill:hover {
   color: var(--bone);
   transform: rotate(45deg);
 }
+
+/* Mini Black-Hole Canvas Cursor State (desktop mouse over graph) */
+#neural-canvas.is-lens-cursor {
+  cursor: none;
+}
+
+/* Minimal Vertical Film-Ruler Scroll Spine (desktop) */
+.scroll-ruler {
+  position: fixed;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 180px;
+  width: 20px;
+  z-index: 38;
+  pointer-events: none;
+  border-left: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.sr-tick {
+  font-size: 0.46rem;
+  letter-spacing: 0.06em;
+  color: var(--ash-dim);
+  padding-left: 5px;
+  position: relative;
+  line-height: 1;
+}
+
+.sr-tick::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 4px;
+  height: 1px;
+  background: var(--rule-strong);
+}
+
+.sr-tick.is-major::before {
+  width: 6px;
+  background: var(--bone-soft);
+}
+
+.sr-notch {
+  position: absolute;
+  left: -2px;
+  top: 0%;
+  width: 9px;
+  height: 2px;
+  background: var(--bone);
+  transform: translateY(-50%);
+  will-change: top;
+}
+
+body.is-zen .scroll-ruler {
+  opacity: 0;
+}
+
+@media (max-width: 1080px) {
+  .scroll-ruler {
+    display: none;
+  }
+}

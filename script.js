@@ -197,17 +197,23 @@
     el._decodeRaf = requestAnimationFrame(tick);
   }
 
-  /* Scroll-linked parallax CSS variable + sticky HUD state */
+  /* Scroll-linked parallax CSS variable + sticky HUD + film-ruler scroll spine */
   const hudTop = document.querySelector('.hud-top');
+  const scrollNotchEl = document.getElementById('scroll-notch');
   const rootStyle = document.documentElement.style;
   let scrollRaf = null;
 
   function updateHudScroll() {
     if (hudTop) hudTop.classList.toggle('is-scrolled', window.scrollY > 40);
-    if (!prefersReducedMotion && !scrollRaf) {
+    if (!scrollRaf) {
       scrollRaf = requestAnimationFrame(() => {
         const y = Math.min(window.innerHeight, window.scrollY);
-        rootStyle.setProperty('--scroll-y', `${y.toFixed(1)}px`);
+        if (!prefersReducedMotion) rootStyle.setProperty('--scroll-y', `${y.toFixed(1)}px`);
+        if (scrollNotchEl) {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
+          scrollNotchEl.style.top = `${pct.toFixed(2)}%`;
+        }
         scrollRaf = null;
       });
     }
@@ -263,8 +269,8 @@
   }
   if (toggleAsciiBtn) toggleAsciiBtn.addEventListener('click', flipAscii);
 
-  /* Live 3D Topology Switcher: WELL (Event Horizon) ↔ KNOT (Trefoil Loop) */
-  const GRAPH_SHAPES = ['well', 'knot'];
+  /* Live 3D Topology Switcher: WELL (Event Horizon) ↔ KNOT (Trefoil Loop) ↔ CAGE (Nested Void Polyhedron) */
+  const GRAPH_SHAPES = ['well', 'knot', 'cage'];
   let graphShape = 'well';
   try {
     const savedShape = localStorage.getItem('jeyqwe_graph_shape');
@@ -369,6 +375,7 @@
   let edges = [];
   let pulses = [];
   let shards = [];
+  let shockwaves = [];
   let projected = [];
 
   const cam = {
@@ -723,6 +730,126 @@
     }
   }
 
+  // SHAPE 03 (switchable): Nested Void Cage (outer icosahedron + counter-rotating inner octahedron)
+  function buildVoidCage(rng) {
+    const addEdge = makeEdgeAdder();
+    const hubProjects = Object.values(PROJECTS);
+    hubCount = hubProjects.length;
+    const PHI = (1 + Math.sqrt(5)) / 2;
+
+    // 1) Dynamic N-hub placement orbiting around the outer cage equator/shell
+    hubProjects.forEach((p, idx) => {
+      const ang = (idx / Math.max(1, hubCount)) * Math.PI * 2 + 0.48;
+      const r = 1.92;
+      const px = Math.cos(ang) * r;
+      const pz = Math.sin(ang) * r;
+      const py = Math.sin(idx * 2.39996) * 0.68;
+      nodes.push({
+        id: p.id,
+        index: idx,
+        isHub: true,
+        clusterId: p.id,
+        label: p.shortLabel,
+        mobileLabel: p.mobileLabel,
+        project: p,
+        x: px, y: py, z: pz,
+        baseX: px, baseY: py, baseZ: pz,
+        color: p.hubColor,
+        radius: 9,
+        phase: rng() * Math.PI * 2,
+        degree: 0,
+      });
+    });
+
+    // 2) Outer icosahedron (12 vertices + 30 razor edges)
+    const rawIco = [
+      [-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
+      [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
+      [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1],
+    ];
+    const icoStart = nodes.length;
+    const icoR = 1.62;
+    rawIco.forEach((v, i) => {
+      const len = Math.hypot(v[0], v[1], v[2]);
+      const px = (v[0] / len) * icoR, py = (v[1] / len) * icoR, pz = (v[2] / len) * icoR;
+      nodes.push({
+        id: `ico-${i}`, index: nodes.length, isHub: false, cageLayer: 1,
+        clusterId: null, label: '', x: px, y: py, z: pz, baseX: px, baseY: py, baseZ: pz,
+        color: '#e8ecef', radius: 2.1, phase: rng() * Math.PI * 2,
+      });
+    });
+    for (let i = 0; i < 12; i++) {
+      for (let j = i + 1; j < 12; j++) {
+        const d = Math.hypot(
+          nodes[icoStart + i].baseX - nodes[icoStart + j].baseX,
+          nodes[icoStart + i].baseY - nodes[icoStart + j].baseY,
+          nodes[icoStart + i].baseZ - nodes[icoStart + j].baseZ
+        );
+        if (d < 1.82) addEdge(icoStart + i, icoStart + j, 'callosum', null);
+      }
+    }
+
+    // 3) Inner counter-rotating octahedron (6 vertices + 12 edges)
+    const rawOct = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+    const octStart = nodes.length;
+    const octR = 0.88;
+    rawOct.forEach((v, i) => {
+      const px = v[0] * octR, py = v[1] * octR, pz = v[2] * octR;
+      nodes.push({
+        id: `oct-${i}`, index: nodes.length, isHub: false, cageLayer: -1,
+        clusterId: null, label: '', x: px, y: py, z: pz, baseX: px, baseY: py, baseZ: pz,
+        color: '#9aa4ad', radius: 1.9, phase: rng() * Math.PI * 2,
+      });
+    });
+    for (let i = 0; i < 6; i++) {
+      for (let j = i + 1; j < 6; j++) {
+        const d = Math.hypot(
+          nodes[octStart + i].baseX - nodes[octStart + j].baseX,
+          nodes[octStart + i].baseY - nodes[octStart + j].baseY,
+          nodes[octStart + i].baseZ - nodes[octStart + j].baseZ
+        );
+        if (d < 1.4) addEdge(octStart + i, octStart + j, 'mesh', null);
+      }
+    }
+
+    // 4) Fine outer meridian ring shell (for airy architectural scale)
+    const ringN = isMobileViewport ? 16 : 24;
+    const ringStart = nodes.length;
+    for (let i = 0; i < ringN; i++) {
+      const a = (i / ringN) * Math.PI * 2;
+      const px = Math.cos(a) * 2.15, py = Math.sin(a * 3) * 0.16, pz = Math.sin(a) * 2.15;
+      nodes.push({
+        id: `ring-${i}`, index: nodes.length, isHub: false, cageLayer: 0.5,
+        clusterId: null, label: '', x: px, y: py, z: pz, baseX: px, baseY: py, baseZ: pz,
+        color: '#9aa4ad', radius: 1.35, phase: rng() * Math.PI * 2,
+      });
+    }
+    for (let i = 0; i < ringN; i++) {
+      addEdge(ringStart + i, ringStart + ((i + 1) % ringN), 'mesh', null);
+    }
+
+    // 5) Connect each hub to nearest outer vertices + hub ring
+    for (let h = 0; h < hubCount; h++) {
+      const hub = nodes[h];
+      const satNames = hub.project.satellites || [];
+      const near = [];
+      for (let j = hubCount; j < nodes.length; j++) {
+        const d = Math.hypot(hub.baseX - nodes[j].baseX, hub.baseY - nodes[j].baseY, hub.baseZ - nodes[j].baseZ);
+        near.push({ j, d });
+      }
+      near.sort((a, b) => a.d - b.d);
+      for (let k = 0; k < Math.min(5, near.length); k++) {
+        const target = nodes[near[k].j];
+        addEdge(h, target.index, 'spoke', hub.id);
+        if (!target.clusterId) {
+          target.clusterId = hub.id;
+          if (k < satNames.length) target.label = satNames[k];
+        }
+      }
+      if (hubCount > 1) addEdge(h, (h + 1) % hubCount, 'hub', null);
+    }
+  }
+
   function buildGraph() {
     const rng = createRng(20270102);
     isMobileViewport = window.innerWidth < 720;
@@ -730,9 +857,12 @@
     edges = [];
     pulses = [];
     shards = [];
+    shockwaves = [];
 
     if (graphShape === 'knot') {
       buildTrefoilKnot(rng);
+    } else if (graphShape === 'cage') {
+      buildVoidCage(rng);
     } else {
       buildGravityWell(rng);
     }
@@ -757,7 +887,8 @@
     updateShapeLabel();
     buildGraph();
     if (announce) {
-      showToast(shape === 'well' ? 'SHAPE // EVENT HORIZON WELL' : 'SHAPE // TREFOIL LOOP KNOT');
+      const labels = { well: 'EVENT HORIZON WELL', knot: 'TREFOIL LOOP KNOT', cage: 'NESTED VOID CAGE' };
+      showToast(`SHAPE // ${labels[shape] || shape.toUpperCase()}`);
     }
   }
 
@@ -796,6 +927,8 @@
   let soundOn = false;
   let audioCtx = null;
   let droneGain = null;
+  let analyser = null;
+  let waveBuf = null;
   let bgAudioEl = null;
 
   function ensureAudio() {
@@ -839,11 +972,16 @@
       const g2 = audioCtx.createGain();
       g2.gain.value = 0.26;
 
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      waveBuf = new Uint8Array(analyser.frequencyBinCount);
+
       o1.connect(filter);
       o2.connect(g2);
       g2.connect(filter);
       filter.connect(droneGain);
-      droneGain.connect(audioCtx.destination);
+      droneGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
 
       o1.start();
       o2.start();
@@ -929,10 +1067,33 @@
   let vortexVel = 0;
 
   function projectNode(node, sinY, cosY, sinX, cosX, timeSec) {
+    // Subtle organic breathing motion
     const breathe = prefersReducedMotion ? 0 : 0.04;
     let nx = node.baseX + Math.sin(timeSec * 0.55 + node.phase) * breathe;
     let ny = node.baseY + Math.cos(timeSec * 0.48 + node.phase * 1.3) * breathe;
     let nz = node.baseZ + Math.sin(timeSec * 0.42 + node.phase * 0.7) * breathe;
+
+    // Keplerian differential swirl on WELL (inner throat rings orbit faster than outer plane!)
+    if (!prefersReducedMotion && !node.isHub) {
+      if (graphShape === 'well') {
+        const rHoriz = Math.hypot(nx, nz);
+        const omega = 0.38 / Math.pow(rHoriz + 0.45, 1.35);
+        const a = timeSec * omega;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const wx = nx * ca - nz * sa;
+        const wz = nx * sa + nz * ca;
+        nx = wx;
+        nz = wz;
+      } else if (graphShape === 'cage' && node.cageLayer) {
+        // Counter-rotating inner octahedron vs outer icosahedron
+        const a = timeSec * 0.24 * node.cageLayer;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const wx = nx * ca - nz * sa;
+        const wz = nx * sa + nz * ca;
+        nx = wx;
+        nz = wz;
+      }
+    }
 
     // Hold-to-collapse singularity pull + subtle spiral swirl
     if (vortexVal > 0.002) {
@@ -1257,7 +1418,74 @@
         ctx.fillText(tag, bx + 5, by + 3);
       }
 
-      hudUpdateAccumulator += dt;
+      // Live 24px hairline Web Audio waveform along bottom-center when SND is ON
+    if (soundOn && analyser && waveBuf && !isMobileViewport) {
+      analyser.getByteTimeDomainData(waveBuf);
+      const waveW = 220;
+      const wx0 = width * 0.5 - waveW * 0.5;
+      const wy0 = height - 26;
+      ctx.beginPath();
+      for (let i = 0; i < waveBuf.length; i++) {
+        const vx = wx0 + (i / (waveBuf.length - 1)) * waveW;
+        const amp = (waveBuf[i] - 128) / 128;
+        const vy = wy0 + amp * 20;
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.strokeStyle = 'rgba(232, 236, 239, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Mini Black-Hole Cursor (desktop mouse over canvas, not dragging or hovering hub)
+    const showLensCursor = pointer.inside && !isMobileViewport && !cam.dragging && !hoveredHub && !zenMode;
+    if (canvas) canvas.classList.toggle('is-lens-cursor', showLensCursor);
+    if (showLensCursor) {
+      const coreR = vortexHeld ? 4.5 : 6.5;
+      ctx.save();
+      ctx.translate(pointer.x, pointer.y);
+
+      // Pure obsidian singularity core + razor photon ring
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      ctx.fillStyle = '#050607';
+      ctx.fill();
+      ctx.strokeStyle = vortexHeld ? '#e8ecef' : 'rgba(232, 236, 239, 0.82)';
+      ctx.lineWidth = vortexHeld ? 1.4 : 1.0;
+      ctx.stroke();
+
+      // Slowly rotating dashed accretion ring
+      ctx.save();
+      ctx.rotate(timeSec * (vortexHeld ? 3.2 : 0.85));
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, vortexHeld ? 12 : 15, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(232, 236, 239, ${vortexHeld ? 0.72 : 0.32})`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Outer subtle Einstein-lensing horizon + crosshair ticks on hold Space
+      ctx.beginPath();
+      ctx.arc(0, 0, vortexHeld ? 22 : 29, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(154, 164, 173, ${vortexHeld ? 0.42 : 0.16})`;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+      if (vortexHeld) {
+        ctx.beginPath();
+        ctx.moveTo(-10, 0); ctx.lineTo(-18, 0);
+        ctx.moveTo(10, 0); ctx.lineTo(18, 0);
+        ctx.moveTo(0, -10); ctx.lineTo(0, -18);
+        ctx.moveTo(0, 10); ctx.lineTo(0, 18);
+        ctx.strokeStyle = 'rgba(232, 236, 239, 0.6)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    hudUpdateAccumulator += dt;
       if (hudUpdateAccumulator >= 0.16) {
         hudUpdateAccumulator = 0;
         if (hudCoords) {
@@ -1325,17 +1553,17 @@
     ctx.fillStyle = bgGlow;
     ctx.fillRect(0, 0, width, height);
 
-    // Event Horizon core + tilted photon ring when WELL shape is active
-    if (graphShape === 'well') {
-      const eh = projectNode({ baseX: 0, baseY: -0.08, baseZ: 0, phase: 0 }, sinY, cosY, sinX, cosX, timeSec);
-      const ehR = Math.max(20, (isMobileViewport ? 28 : 42) * (eh.scale / 145));
+    // Event Horizon core + tilted photon ring when WELL or CAGE shape is active
+    if (graphShape === 'well' || graphShape === 'cage') {
+      const eh = projectNode({ baseX: 0, baseY: graphShape === 'well' ? -0.08 : 0, baseZ: 0, phase: 0 }, sinY, cosY, sinX, cosX, timeSec);
+      const ehR = Math.max(20, (isMobileViewport ? 28 : graphShape === 'cage' ? 30 : 42) * (eh.scale / 145));
       ctx.save();
       ctx.translate(eh.x, eh.y);
       ctx.beginPath();
       ctx.arc(0, 0, ehR, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(7, 8, 9, 0.96)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(232, 236, 239, 0.52)';
+      ctx.strokeStyle = 'rgba(232, 236, 239, 0.54)';
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
@@ -1347,6 +1575,19 @@
       ctx.lineWidth = 0.85;
       ctx.stroke();
       ctx.restore();
+    }
+
+    // Expanding gravitational ripple shockwaves (from releasing Space or double-clicking)
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.r += dt * sw.speed;
+      sw.alpha -= dt * sw.decay;
+      if (sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(232, 236, 239, ${sw.alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
     }
 
     // 1) Draw edges
@@ -1642,6 +1883,73 @@
       }
     }
 
+    // Live 24px hairline Web Audio waveform along bottom-center when SND is ON
+    if (soundOn && analyser && waveBuf && !isMobileViewport) {
+      analyser.getByteTimeDomainData(waveBuf);
+      const waveW = 220;
+      const wx0 = width * 0.5 - waveW * 0.5;
+      const wy0 = height - 26;
+      ctx.beginPath();
+      for (let i = 0; i < waveBuf.length; i++) {
+        const vx = wx0 + (i / (waveBuf.length - 1)) * waveW;
+        const amp = (waveBuf[i] - 128) / 128;
+        const vy = wy0 + amp * 20;
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.strokeStyle = 'rgba(232, 236, 239, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Mini Black-Hole Cursor (desktop mouse over canvas, not dragging or hovering hub)
+    const showLensCursor = pointer.inside && !isMobileViewport && !cam.dragging && !hoveredHub && !zenMode;
+    if (canvas) canvas.classList.toggle('is-lens-cursor', showLensCursor);
+    if (showLensCursor) {
+      const coreR = vortexHeld ? 4.5 : 6.5;
+      ctx.save();
+      ctx.translate(pointer.x, pointer.y);
+
+      // Pure obsidian singularity core + razor photon ring
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      ctx.fillStyle = '#050607';
+      ctx.fill();
+      ctx.strokeStyle = vortexHeld ? '#e8ecef' : 'rgba(232, 236, 239, 0.82)';
+      ctx.lineWidth = vortexHeld ? 1.4 : 1.0;
+      ctx.stroke();
+
+      // Slowly rotating dashed accretion ring
+      ctx.save();
+      ctx.rotate(timeSec * (vortexHeld ? 3.2 : 0.85));
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, vortexHeld ? 12 : 15, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(232, 236, 239, ${vortexHeld ? 0.72 : 0.32})`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Outer subtle Einstein-lensing horizon + crosshair ticks on hold Space
+      ctx.beginPath();
+      ctx.arc(0, 0, vortexHeld ? 22 : 29, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(154, 164, 173, ${vortexHeld ? 0.42 : 0.16})`;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+      if (vortexHeld) {
+        ctx.beginPath();
+        ctx.moveTo(-10, 0); ctx.lineTo(-18, 0);
+        ctx.moveTo(10, 0); ctx.lineTo(18, 0);
+        ctx.moveTo(0, -10); ctx.lineTo(0, -18);
+        ctx.moveTo(0, 10); ctx.lineTo(0, 18);
+        ctx.strokeStyle = 'rgba(232, 236, 239, 0.6)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     hudUpdateAccumulator += dt;
     if (hudUpdateAccumulator >= 0.16) {
       hudUpdateAccumulator = 0;
@@ -1716,6 +2024,17 @@
       hoveredHub = null;
       updateTooltip(null);
       canvas.classList.remove('is-hovering-hub');
+      canvas.classList.remove('is-lens-cursor');
+    });
+
+    // Double-click anywhere in the void to emit a gravity ripple + pulse cascade
+    canvas.addEventListener('dblclick', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      shockwaves.push({ x: sx, y: sy, r: 8, speed: 290, alpha: 0.65, decay: 0.72 });
+      for (let i = 0; i < 4; i++) spawnPulse(null);
+      playTick(360);
     });
 
     buildGraph();
@@ -2240,9 +2559,10 @@
     { group: 'LAYERS', title: 'Toggle Zen Exhibition Mode [ZEN]', meta: 'SHIFT+Z', tone: 'bone', run: () => flipZen() },
     { group: 'LAYERS', title: 'Toggle Audio & UI Foley [SND]', meta: 'SHIFT+M', tone: '', run: () => flipSound() },
     { group: 'NAVIGATE', title: 'Secret Testroom (LAB // Lorenz & Sliders)', meta: 'lab.html', tone: 'ochre', run: () => { window.location.href = 'lab.html'; } },
-    { group: 'LAYERS', title: 'Cycle 3D Shape: Well ↔ Trefoil Knot', meta: 'SHIFT+S', tone: 'bone', run: () => cycleGraphShape() },
+    { group: 'LAYERS', title: 'Cycle 3D Shape: Well ↔ Knot ↔ Cage', meta: 'SHIFT+S', tone: 'bone', run: () => cycleGraphShape() },
     { group: 'LAYERS', title: 'Shape: Event Horizon Well (Default)', meta: 'WELL', tone: '', run: () => { setGraphShape('well', true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Shape: Twisted Trefoil Knot (Loop LM)', meta: 'KNOT', tone: '', run: () => { setGraphShape('knot', true); smoothScrollTo('#hero'); } },
+    { group: 'LAYERS', title: 'Shape: Nested Void Cage', meta: 'CAGE', tone: '', run: () => { setGraphShape('cage', true); smoothScrollTo('#hero'); } },
     { group: 'LAYERS', title: 'Toggle Hero Anime Backdrop [ART]', meta: 'LAYER', tone: 'bone', run: () => { if (flipArt) flipArt(); } },
     { group: 'LAYERS', title: `Cycle Hero Backdrop (01→${String(HERO_BACKDROPS.length).padStart(2, '0')})`, meta: 'SHIFT+B', tone: 'bone', run: () => cycleHeroBackdrop() },
     ...HERO_BACKDROPS.map((bg, i) => ({
@@ -2446,6 +2766,16 @@
   document.addEventListener('keyup', (e) => {
     if (e.code === 'Space' && vortexHeld) {
       vortexHeld = false;
+      // Expanding release shockwave from manifold center
+      shockwaves.push({
+        x: width * 0.5,
+        y: height * (isMobileViewport ? 0.41 : 0.45),
+        r: 18,
+        speed: 360,
+        alpha: 0.72,
+        decay: 0.78,
+      });
+      for (let i = 0; i < 4; i++) spawnPulse(null);
       playTick(480);
     }
   });

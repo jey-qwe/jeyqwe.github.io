@@ -29,6 +29,15 @@
   <div class="scan-sweep" id="scan-sweep" aria-hidden="true"></div>
   <div class="hex-backdrop" aria-hidden="true"></div>
 
+  <!-- Minimal Left-Edge Film-Ruler Scroll Spine (desktop) -->
+  <div class="scroll-ruler mono" id="scroll-ruler" aria-hidden="true">
+    <span class="sr-tick is-major" data-rpos="0">00</span>
+    <span class="sr-tick" data-rpos="33">01</span>
+    <span class="sr-tick" data-rpos="66">02</span>
+    <span class="sr-tick is-major" data-rpos="100">03</span>
+    <div class="sr-notch" id="scroll-notch"></div>
+  </div>
+
   <!-- Minimal Brutalist Corner HUD (Fixed Top) -->
   <header class="hud-top" aria-label="Primary navigation">
     <div class="hud-top-left">
@@ -170,7 +179,7 @@
           <button type="button" class="layer-btn is-on" id="toggle-dither-btn" aria-pressed="true" title="Toggle dither/scanline">DTH</button>
           <button type="button" class="layer-btn" id="toggle-sound-btn" aria-pressed="false" title="Toggle ambient audio &amp; SFX (Shift+M)">SND</button>
           <button type="button" class="layer-btn" id="toggle-zen-btn" aria-pressed="false" title="Zen exhibition mode (Shift+Z)">ZEN</button>
-          <button type="button" class="layer-btn layer-cycle-btn" id="cycle-shape-btn" title="Cycle 3D shape: Well / Knot (Shift+S)">WELL</button>
+          <button type="button" class="layer-btn layer-cycle-btn" id="cycle-shape-btn" title="Cycle 3D shape: Well / Knot / Cage (Shift+S)">WELL</button>
           <button type="button" class="layer-btn layer-cycle-btn" id="cycle-art-btn" title="Cycle background artwork (Shift+B)">01/04</button>
         </div>
       </aside>
